@@ -215,3 +215,4 @@ ul.tasks.tight{gap:3px}
 .offbox.on{border-color:var(--sun);background:#fff6d6}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
 .claim.cw{margin:4px 0}
+.bathbox .solo-h{margin:14px 0 0;padding-top:10px;border-top:2px dashed var(--line)}
