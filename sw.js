@@ -1,6 +1,6 @@
 /* 一度開けば、電波がなくても使えるようにするしくみ。
    アプリを直した時は、VERSION の数字を1つ上げてください。 */
-const VERSION = 'fufu-v1.7.2';
+const VERSION = 'fufu-v1.9.0';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

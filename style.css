@@ -194,3 +194,6 @@ ul.tasks.tight{gap:3px}
 .donebox .task{background:transparent;border-style:dashed}
 .task.done{opacity:.6}
 .task.done .chk{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.st.dup{color:var(--papa);font-weight:700}
+.cmp .btn.line{display:block;text-align:center;margin-top:8px}
+.card.bathbox{border:2px solid var(--papa);margin:10px 0}
