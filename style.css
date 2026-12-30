@@ -210,3 +210,4 @@ ul.tasks.tight{gap:3px}
 .btn.bstart{background:var(--acc);color:#fff;font-size:24px;min-height:72px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.18);letter-spacing:.1em}
 .btn.bstart:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 #bEnd{font-size:18px;min-height:56px;border:2px solid var(--acc)}
+.day.pend{opacity:.6}.day.pend p{margin:4px 0 0}

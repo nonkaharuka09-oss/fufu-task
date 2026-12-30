@@ -624,6 +624,8 @@ function toggleItem(id, idx) {
 /* --- 1週間・1か月・一覧表 --- */
 function monday(off) { const d = new Date(); d.setHours(0, 0, 0, 0); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w + off * 7); return d; }
 const dayLine = t => `<li class="${t.done ? 'd' : ''}">${whoTag(t.who)}${esc(tLabel(t.time))}　${esc(nm(t.title))}</li>`;
+const decided = (ds, l) => !!(S.plans[ds] || {}).fixed || (l.length > 0 && l.every(t => t.who));
+const whoCols = l => `<div class="cols">${['mama', 'papa', 'both'].map(w => { const g = l.filter(t => t.who === w); return g.length || w !== 'both' ? `<div><b>${NAME[w]}（${g.length}）</b><ul>${g.map(t => `<li class="${t.done ? 'd' : ''}">${t.done ? '✅ ' : ''}${esc(nm(t.title))}</li>`).join('') || '<li class="small">なし</li>'}</ul></div>` : ''; }).join('')}</div>`;
 function renderWeek() {
   document.querySelectorAll('#wMode .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.m === wMode));
   $('wNav').hidden = wMode === 'table';
@@ -634,7 +636,8 @@ function renderWeek() {
     $('wLabel').textContent = `${m.getMonth() + 1}/${m.getDate()} 〜 ${days[6].getMonth() + 1}/${days[6].getDate()}`;
     $('weekList').innerHTML = days.map(d => {
       const ds = ymd(d), l = tasksFor(ds), by = w => l.filter(t => t.who === w).length;
-      return `<div class="day${ds === td ? ' today' : ''}"><h4><span>${md(d)}</span><span class="small">ママ${by('mama')}・パパ${by('papa')}・ふたり${by('both')}${by('') ? `・未定${by('')}` : ''}</span></h4><ul>${l.map(dayLine).join('') || '<li class="small">なし</li>'}</ul></div>`;
+      if (!decided(ds, l)) return `<div class="day pend${ds === td ? ' today' : ''}"><h4><span>${md(d)}</span><span class="small">まだ決まっていません</span></h4><p class="small">ふたりで分担が決まったら、ここに出ます。</p></div>`;
+      return `<div class="day${ds === td ? ' today' : ''}"><h4><span>${md(d)}</span><span class="small">✓ 決定　ママ${by('mama')}・パパ${by('papa')}${by('both') ? `・ふたり${by('both')}` : ''}</span></h4>${whoCols(l)}</div>`;
     }).join('');
   } else if (wMode === 'clean') {
     const m = monday(weekOff), mon = ymd(m), days = [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; });
@@ -649,6 +652,7 @@ function renderWeek() {
       const d = new Date(y, mo, i + 1), ds = ymd(d), l = tasksFor(ds);
       const col = w => { const g = l.filter(t => t.who === w); return `<div><b>${NAME[w]}（${g.length}）</b><ul>${g.map(t => `<li class="${t.done ? 'd' : ''}">${esc(tLabel(t.time))}　${esc(nm(t.title))}</li>`).join('') || '<li class="small">なし</li>'}</ul></div>`; };
       const by = w => l.filter(t => t.who === w).length;
+      if (!decided(ds, l)) return `<div class="day mday pend${ds === td ? ' today' : ''}"><h4><span>${md(d)}</span><span class="small">まだ決まっていません</span></h4></div>`;
       return `<details class="day mday${ds === td ? ' today' : ''}"${ds === td ? ' open' : ''}><summary><span>${md(d)}</span><span class="small">ママ${by('mama')}・パパ${by('papa')}・ふたり${by('both')}${by('') ? `・未定${by('')}` : ''}</span></summary><div class="cols">${col('mama')}${col('papa')}${col('both')}${l.some(t => !t.who) ? col('') : ''}</div></details>`;
     }).join('');
   } else {
