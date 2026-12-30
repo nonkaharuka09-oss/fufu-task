@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>夫婦のタスク帳</title>
+<meta name="description" content="ふたりで使う家事・育児の担当表。今日やることのチェック、休憩タイマー、毎日の報連相、月1回の振り返り。">
+<meta name="theme-color" content="#ffcf3f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="タスク帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg class="sun" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="110" cy="110" r="46"/><path d="M110 22v26M110 172v26M22 110h26M172 110h26M48 48l18 18M154 154l18 18M48 172l18-18M154 66l18-18"/></g></svg>
+  <div class="hin">
+    <div class="top"><h1>夫婦のタスク帳</h1><div class="hbtns"><button class="me" id="meBtn" type="button">わたし：未設定</button><a class="gear" href="#settings" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a></div></div>
+    <p class="date" id="hDate"></p>
+    <p class="word" id="hWord"></p>
+  </div>
+</header>
+
+<main>
+  <div class="banner" id="banner"></div>
+  <div class="conn" id="conn">まだスプレッドシートにつながっていません。このスマホの中だけに保存されます。<a href="#settings">設定からつなぐ</a></div>
+
+  <section data-v="today" id="v-today">
+    <h2>今日はここまで</h2>
+    <p class="note">リストにあることだけやれば、今日は合格。それ以上は増やさない。</p>
+    <div class="chips" id="filt">
+      <button class="chip" type="button" data-f="all" aria-pressed="true">ぜんぶ</button>
+      <button class="chip" type="button" data-f="mine" aria-pressed="false">わたしの担当</button>
+      <button class="chip" type="button" data-f="other" aria-pressed="false">あいての担当</button>
+    </div>
+    <div class="prog" id="prog"></div>
+    <div id="todayList"></div>
+    <p class="stop">ここまでできたら、今日はおしまい。おつかれさま。</p>
+    <details>
+      <summary>今日だけのやることを足す</summary>
+      <div class="card">
+        <label for="xTitle">やること</label>
+        <input type="text" id="xTitle" placeholder="例：上の子の予防接種の予約">
+        <div class="row">
+          <div><label for="xWho">担当</label><select id="xWho"><option value="mama">ママ</option><option value="papa">パパ</option><option value="both">ふたり</option></select></div>
+          <div><label for="xTime">時間</label><select id="xTime"><option>朝</option><option>昼</option><option>夕方</option><option selected>夜</option><option>夜中</option></select></div>
+        </div>
+        <div class="btns"><button class="btn" id="xAdd" type="button">足す</button></div>
+      </div>
+    </details>
+    <details>
+      <summary>今日のことばを足す</summary>
+      <div class="card">
+        <p class="small">足したことばも、毎日ローテーションで出てきます（日付ごとに1つ）。</p>
+        <label for="wText">ことば</label>
+        <textarea id="wText" placeholder="好きな言葉や、ふたりで大事にしたい言葉"></textarea>
+        <div class="btns"><button class="btn" id="wAdd" type="button">足す</button></div>
+        <div id="wList"></div>
+      </div>
+    </details>
+    <details>
+      <summary>ホーム画面に追加するには</summary>
+      <div class="card small">
+        <p>iPhone：Safariでこのページを開く → 下の共有ボタン → 「ホーム画面に追加」。追加したアイコンから開くと、アプリのように使えます。</p>
+        <p>Android：Chromeでこのページを開く → 右上のメニュー → 「ホーム画面に追加」。</p>
+        <p>アラームは、スマホの時計アプリかTimeTreeで設定してください（例：毎晩21時に報連相、毎月15日に振り返り）。</p>
+      </div>
+    </details>
+  </section>
+
+  <section data-v="break" id="v-break">
+    <h2>一回、時間を置こう</h2>
+    <p class="note">イライラしたら、話し合いはいったんお休み。お客様部屋で休憩します。</p>
+    <div id="brkBox"></div>
+    <h3>休憩中のルール</h3>
+    <ul class="rules">
+      <li>休憩している人の部屋は、ノックしない。呼ばない。</li>
+      <li>もう1人が子どもたちを見る。「ママ／パパどこ？」と言われても、30分はがんばって気をそらす。</li>
+      <li>休憩中は、LINEで話の続きをしない。</li>
+      <li>終わったら、まず「おかえり」「ありがとう」の一言から。</li>
+    </ul>
+  </section>
+
+  <section data-v="report" id="v-report">
+    <h2>今日の報連相</h2>
+    <p class="note">ありがとう・相手のいいところ・自分をほめる、を3つずつ。予定とお願いは、ない日は空でOK。</p>
+    <div class="card">
+      <label for="rPlan">明日の予定</label>
+      <textarea id="rPlan" placeholder="例：10時から上の子の健診。夜は残業かも"></textarea>
+      <label for="rAsk">お願いしたいこと</label>
+      <textarea id="rAsk" placeholder="例：明日の朝、ゴミ出しをお願い"></textarea>
+      <label for="rT1">ありがとう（3つ）</label>
+      <input type="text" id="rT1" placeholder="例：お風呂を最後まで入れてくれてありがとう">
+      <input type="text" id="rT2" placeholder="例：夜中のミルク、代わってくれてありがとう" style="margin-top:6px">
+      <input type="text" id="rT3" placeholder="例：仕事から帰ってすぐ遊んでくれてありがとう" style="margin-top:6px">
+      <label for="rP1" id="rPLabel">あいてのいいところ（3つ）</label>
+      <input type="text" id="rP1" placeholder="例：子どもと遊ぶ時の笑顔がいい">
+      <input type="text" id="rP2" placeholder="例：疲れていても話を聞いてくれた" style="margin-top:6px">
+      <input type="text" id="rP3" placeholder="例：仕事をがんばっていて尊敬する" style="margin-top:6px">
+      <label for="rS1">自分をほめる（3つ）</label>
+      <input type="text" id="rS1" placeholder="例：イライラしたけど休憩ボタンを押せた">
+      <input type="text" id="rS2" placeholder="例：リスト以上のことをやらなかった" style="margin-top:6px">
+      <input type="text" id="rS3" placeholder="例：ちゃんと寝た" style="margin-top:6px">
+      <div class="btns">
+        <a class="btn line" id="rLine" href="https://line.me/R/share?text=" target="_blank" rel="noopener">保存してLINEで送る</a>
+        <button class="btn ghost" id="rCopy" type="button">文章をコピー</button>
+      </div>
+      <p class="status" id="rStatus">LINEが開いたら、相手とのトークを選んで送ってください。</p>
+    </div>
+    <h3>これまでの報連相</h3>
+    <div class="hist" id="rHist"></div>
+  </section>
+
+  <section data-v="week" id="v-week">
+    <h2>1週間の担当</h2>
+    <p class="note">日曜の夜に、ふたりで来週の分を決める。決めたら、それ以上は増やさない。</p>
+    <div class="wnav"><button class="sm" id="wPrev" type="button">前の週</button><b id="wLabel"></b><button class="sm" id="wNext" type="button">次の週</button></div>
+    <div class="week" id="weekList"></div>
+    <h3>担当表をつくる・直す</h3>
+    <div id="presetBox"></div>
+    <div class="card">
+      <label for="tTitle">やること</label>
+      <input type="text" id="tTitle" placeholder="例：お風呂">
+      <label for="tSteps">ここまでやったら完了</label>
+      <textarea id="tSteps" placeholder="例：入れる→拭く→保湿→冬は肌着＋冬用の服を着せる→脱いだ服を洗濯機へ"></textarea>
+      <div class="row">
+        <div><label for="tWho">担当</label><select id="tWho"><option value="mama">ママ</option><option value="papa">パパ</option><option value="both">ふたり</option></select></div>
+        <div><label for="tTime">時間</label><select id="tTime"><option>朝</option><option>昼</option><option>夕方</option><option>夜</option><option>夜中</option></select></div>
+      </div>
+      <label>曜日</label>
+      <div class="days" id="tDays"></div>
+      <div class="btns"><button class="btn" id="tSave" type="button">追加する</button><button class="btn ghost" id="tCancel" type="button" hidden>やめる</button></div>
+    </div>
+    <div class="card" id="tplList"></div>
+  </section>
+
+  <section data-v="review" id="v-review">
+    <h2>月1回の振り返り</h2>
+    <p class="note" id="vNext"></p>
+    <p class="note">責めるためではなく、続けるための確認。うまくいかなかった所は、もっと簡単なやり方に変えます。</p>
+    <div id="vAlert"></div>
+    <div class="wnav"><button class="sm" id="vPrev" type="button">前の月</button><b id="vLabel"></b><button class="sm" id="vNextM" type="button">次の月</button></div>
+    <div class="card" id="vItems"></div>
+    <div class="card">
+      <label for="vGood">よかったこと</label>
+      <textarea id="vGood" placeholder="例：休憩ボタンを2回使えて、喧嘩にならなかった"></textarea>
+      <label for="vChange">来月から変えること</label>
+      <textarea id="vChange" placeholder="例：夜中のミルクの曜日を入れかえる"></textarea>
+      <div class="btns"><button class="btn" id="vSave" type="button">保存する</button></div>
+      <p class="status" id="vStatus"></p>
+    </div>
+    <h3>これまでの月</h3>
+    <div class="card past" id="vPast"></div>
+  </section>
+
+  <section data-v="settings" id="v-settings">
+    <h2>設定</h2>
+    <div class="card">
+      <label>このスマホを使う人</label>
+      <div class="btns" style="margin-top:4px"><button class="chip" type="button" data-setme="mama" aria-pressed="false">ママ</button><button class="chip" type="button" data-setme="papa" aria-pressed="false">パパ</button></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">ふたりのスプレッドシートにつなぐ</h3>
+      <p class="small">つなぐと、チェック・休憩・報連相・振り返りが、ふたりのスマホで同じになります。最初に1回だけ入れてください。</p>
+      <label for="sUrl">ウェブアプリのURL</label>
+      <input type="text" id="sUrl" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/……/exec">
+      <label for="sKey">あいことば</label>
+      <input type="text" id="sKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ふたりで決めたあいことば">
+      <div class="btns"><button class="btn" id="sConnect" type="button">つなぐ</button><button class="btn ghost" id="sSync" type="button">今すぐ最新にする</button></div>
+      <p class="status" id="sStatus"></p>
+    </div>
+    <div class="card small">
+      <p>あいことばは、このスマホの中にだけ保存されます。ほかの人には教えないでください。</p>
+      <p>電波がない時も使えます。つながった時に、まとめてスプレッドシートに送られます。</p>
+      <p>相手のスマホに変化が出るまで、15秒くらいかかります。</p>
+    </div>
+  </section>
+  <p class="status" id="dbStatus"></p>
+</main>
+
+<nav id="nav">
+  <a href="#today" data-n="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg>きょう</a>
+  <a href="#break" data-n="break"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>休憩</a>
+  <a href="#report" data-n="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>報連相</a>
+  <a href="#week" data-n="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>1週間</a>
+  <a href="#review" data-n="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/></svg>振り返り</a>
+</nav>
+
+<div id="who"><div class="card"><h2>あなたはどっち？</h2><p class="note">このスマホを使う人を選んでください。あとで上のボタンから変えられます。</p><div class="btns"><button class="btn" type="button" data-me="mama">ママ</button><button class="btn" type="button" data-me="papa">パパ</button></div></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
