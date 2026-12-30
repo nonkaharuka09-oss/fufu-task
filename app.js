@@ -222,7 +222,7 @@ const errText = e => (e && e.name === 'AbortError') ? '時間がかかりすぎ�
 
 /* ================= 画面 ================= */
 let me = ls.get('fufu-me');
-const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, picks: {}, bath: {}, listHide: false };
+const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, picks: {}, bath: {}, off: {}, listHide: false };
 const openRows = new Set(), autoFixed = new Set();
 let weekOff = 0, monthOff = 0, wMode = 'week', dayOff = 0, filt = ls.get('fufu-me') ? 'mine' : 'all', editId = null, arm = null, audio = null, chimedFor = null;
 const today = () => ymd(new Date());
@@ -242,6 +242,7 @@ function refresh() {
   S.claims = {}; list('claims').forEach(c => { S.claims[c.id] = c; });
   S.plans = {}; list('plan').forEach(c => { S.plans[c.id] = c; });
   S.listHide = !!(getDoc('settings', 'list') || {}).hidePapa;
+  S.off = {}; list('off').forEach(c => { S.off[c.id] = c; });
   S.bath = {}; list('bath').forEach(c => { S.bath[c.id] = c; });
   S.picks = {}; list('picks').forEach(c => { S.picks[c.id] = c; });
   S.bplan = {}; list('bplan').forEach(c => { S.bplan[c.id] = c; });
@@ -425,7 +426,11 @@ function migrate6(w, now) {
   if (!kd.older && !kd.younger) { const data = { older: '龍くん', younger: '雷くん' }; ST.docs[K('settings', 'kids')] = { d: data, u: now, p: 1 }; ST.out.push({ col: 'settings', id: 'kids', data }); S.kids = data; }
 }
 const monOf = ds => { const d = parse(ds); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
-const bathFirst = ds => { const b = S.bath[ds]; if (b && b.first) return b.first; const wd = parse(ds).getDay(); return wd >= 1 && wd <= 5 ? 'papa' : ''; };
+/* お休みの日（保育園も仕事も休み）は、土日と同じタスクにする */
+const OFF_DEFAULT = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'];
+const isOff = ds => { const o = S.off[ds]; if (o && typeof o.on === 'boolean') return o.on; const wd = parse(ds).getDay(); return wd === 0 || wd === 6 || OFF_DEFAULT.includes(ds); };
+const wdOf = ds => { const wd = parse(ds).getDay(), we = wd === 0 || wd === 6, off = isOff(ds); return off && !we ? 0 : !off && we ? 1 : wd; };
+const bathFirst = ds => { const b = S.bath[ds]; if (b && b.first) return b.first; return isOff(ds) ? '' : 'papa'; };
 /* 同じ時間帯の中の並び順（関係あるものを続けて並べる） */
 const RANK = [/カーテンを開ける/, /トイレ掃除/, /朝ごはんの準備/, /朝ごはんを食べさせる/, /^着替え/, /保育園の送り/, /昼ごはんの準備/, /昼ごはん|離乳食/, /保育園のお迎え/, /カーテンを閉める/, /夜ごはんの準備/, /夜ごはんを食べさせる/, /お風呂を沸かす/, /^[②③④⑤⑥]/, /夜ごはんの片付け/, /寝かしつけ/, /夜中/, /ゴミ/, /お弁当/, /洗濯/, /保育園の持ち物/, /床掃除|掃除機/];
 const rank = t => { const i = RANK.findIndex(r => r.test(t || '')); return i < 0 ? 99 : i; };
@@ -449,7 +454,7 @@ function renderHead() {
 
 /* --- きょう --- */
 function tasksFor(ds) {
-  const wd = parse(ds).getDay();
+  const wd = wdOf(ds);
   const dn = parse(ds).getDate(), mon = monOf(ds);
   const t = S.tpl.filter(x => x.cat === 'clean' ? ((S.cplan[mon + '_' + x.id] || {}).dates || []).includes(ds) : (x.dom ? Number(x.dom) === dn : Array.isArray(x.days) && x.days.includes(wd))).map(x => {
     const c = S.checks[ds + '_' + x.id];
@@ -522,6 +527,8 @@ function renderToday() {
   } else $('todayList').innerHTML = bands(l) || `<p class="note">${mode === 'check' ? 'まだ担当が入っていません。「全タスク」で名前を押すと、ここに入ります。' : 'やることはありません。'}</p>`;
   $('stopMsg').hidden = mode !== 'check';
   $('weeklyBox').innerHTML = planning ? '' : weeklyBox();
+  { const off = isOff(ds), wd = parse(ds).getDay(), we = wd === 0 || wd === 6, lab = planning ? '明日' : '今日';
+    $('offBox').innerHTML = `<div class="offbox${off ? ' on' : ''}"><span>${off ? `🏖 ${lab}はお休みの日（土日と同じタスク）` : `🏢 ${lab}は平日（保育園・仕事あり）`}</span><button type="button" class="btn ghost sm" data-off="${ds}|${off ? 0 : 1}">${off ? '平日にする' : 'お休みの日にする'}</button></div>`; }
   $('planBox').innerHTML = '';
   if (planning) {
     const by = w => all.filter(t => t.who === w).length;
@@ -544,7 +551,7 @@ function weeklyBox() {
   return `<div class="card weekly"><b>🧹 今週の掃除（週1回）　${nw}/${wk.length} できた</b><p class="small">いつやるか、曜日を押して決めてね。押した日の「今日のタスク」に出てきます。</p>${wk.map(row).join('')}${mo.length ? `<p class="mo-h"><b>🪟 今月の掃除（月1回）　${nm2}/${mo.length} できた</b></p><p class="small">今月まだなら、今週のどこかで曜日を押してね。</p>${mo.map(row).join('')}` : ''}</div>`;
 }
 function bathBox(ds) {
-  const f = bathFirst(ds), wd = parse(ds).getDay(), weekday = wd >= 1 && wd <= 5;
+  const f = bathFirst(ds), weekday = !isOff(ds);
   return `<div class="card bathbox"><b>🛁 ${ds === today() ? '今日' : '明日'}のお風呂、先に1人で入るのは？</b><p class="small">先に入った人は休憩のあと子どもたちをあげる（アウト）、あとの人は子どもたちと入って洗う（イン）→そのまま休憩、になります。${weekday ? '平日はパパが先（作業着の汚れを落とすため）。' : '土日はお風呂を沸かすのを忘れやすいので、スマホの時計で夕方にアラームをかけておくと安心です。'}</p><p class="small">※平日でも、ママがどうしても早く1人で入りたい時は「ママが先」を押してください。</p><div class="claim">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-bath="${p}|${ds}" aria-pressed="${f === p}">${f === p ? '✓ ' : ''}${NAME[p]}が先</button>`).join('')}</div>${f ? '' : '<p class="ng small">まだ決まっていません</p>'}</div>`;
 }
 function compareBox(ds, all) {
@@ -841,6 +848,7 @@ $('dayTab').addEventListener('click', e => { const b = e.target.closest('[data-d
 $('planHint').addEventListener('click', e => { if (e.target.closest('[data-goplan]')) { dayOff = 1; renderToday(); window.scrollTo(0, 0); } });
 const onBt = e => { const i = e.target.closest('[data-bt]'); if (!i) return; const [p, d] = i.dataset.bt.split('|'); const cur = S.bplan[d] || {}; put('bplan', d, { mama: cur.mama || '', papa: cur.papa || '', [p]: i.value, at: Date.now() }); };
 $('planBox').addEventListener('change', onBt); $('todayList').addEventListener('change', onBt); $('planTop').addEventListener('change', onBt);
+$('offBox').addEventListener('click', e => { const ob = e.target.closest('[data-off]'); if (ob) { const [d, v] = ob.dataset.off.split('|'); put('off', d, { on: v === '1', at: Date.now() }); } });
 $('planTop').addEventListener('click', e => {
   const bb = e.target.closest('[data-bath]'); if (bb) { const [p, d] = bb.dataset.bath.split('|'); put('bath', d, { first: p, at: Date.now() }); return; }
   const pb = e.target.closest('[data-pick]'); if (pb) { const [v, d] = pb.dataset.pick.split('|'); const cur = S.picks[d] || {}; put('picks', d, { mama: !!cur.mama, papa: !!cur.papa, [me]: v === '1', at: Date.now() }); return; }
