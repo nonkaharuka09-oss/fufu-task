@@ -30,23 +30,30 @@
   <div class="conn" id="conn">まだスプレッドシートにつながっていません。このスマホの中だけに保存されます。<a href="#settings">設定からつなぐ</a></div>
 
   <section data-v="today" id="v-today">
-    <h2>今日はここまで</h2>
-    <p class="note">リストにあることだけやれば、今日は合格。それ以上は増やさない。</p>
-    <div class="chips" id="filt">
-      <button class="chip" type="button" data-f="all" aria-pressed="true">ぜんぶ</button>
-      <button class="chip" type="button" data-f="mine" aria-pressed="false">わたしの担当</button>
-      <button class="chip" type="button" data-f="other" aria-pressed="false">あいての担当</button>
+    <div class="seg day" id="dayTab" role="group" aria-label="日にち">
+      <button type="button" data-d="0" aria-pressed="true">☀️ 今日のタスク</button>
+      <button type="button" data-d="1" aria-pressed="false">🌙 明日の分担を決める</button>
+    </div>
+    <div id="planHint"></div>
+    <h2 id="tHead">今日のタスク</h2>
+    <p class="note" id="tNote"></p>
+    <p class="seglabel">見たい担当をタップ</p>
+    <div class="seg" id="filt" role="group" aria-label="表示する担当">
+      <button type="button" data-f="all" aria-pressed="false">📋 ぜんぶ</button>
+      <button type="button" data-f="mine" aria-pressed="false">🙋 わたし</button>
+      <button type="button" data-f="other" aria-pressed="false">🤝 あいて</button>
     </div>
     <div class="prog" id="prog"></div>
     <div id="todayList"></div>
-    <p class="stop">ここまでできたら、今日はおしまい。おつかれさま。</p>
+    <div id="planBox"></div>
+    <p class="stop" id="stopMsg">ここまでできたら、今日はおしまい。おつかれさま。</p>
     <details>
       <summary>今日だけのやることを足す</summary>
       <div class="card">
         <label for="xTitle">やること</label>
         <input type="text" id="xTitle" placeholder="例：上の子の予防接種の予約">
         <div class="row">
-          <div><label for="xWho">担当</label><select id="xWho"><option value="mama">ママ</option><option value="papa">パパ</option><option value="both">ふたり</option></select></div>
+          <div><label for="xWho">担当</label><select id="xWho"><option value="">未定</option><option value="mama">ママ</option><option value="papa">パパ</option><option value="both">ふたり</option></select></div>
           <div><label for="xTime">時間</label><select id="xTime"><option>朝</option><option>昼</option><option>夕方</option><option selected>夜</option><option>夜中</option><option value="いつでも">いつでも</option></select></div>
         </div>
         <div class="btns"><button class="btn" id="xAdd" type="button">足す</button></div>
@@ -88,12 +95,22 @@
   <section data-v="report" id="v-report">
     <div class="hero"><b>📮 毎日、相手に送る報連相</b><span>1日の終わりに書いて、下の「LINEで送る」ボタンで相手に送ります。</span></div>
     <h2>今日の報連相</h2>
-    <p class="note">ありがとう・相手のいいところ・自分をほめる、を3つずつ。予定とお願いは、ない日は空でOK。</p>
+    <p class="note">ありがとう・相手のいいところ・自分をほめる、を3つずつ。いつもと違うことがない日は、予定とお願いは空でOK。</p>
     <div class="card">
-      <label for="rPlan">明日の予定</label>
+      <h3 style="margin-top:0">☀️ 今日のわたしのタスク、こなせた？</h3>
+      <div id="rToday"></div>
+      <h3>✅ 明日のわたしのタスク</h3>
+      <div id="rTasks"></div>
+      <label for="rPlan">明日のいつもと違う予定</label>
       <textarea id="rPlan" placeholder="例：10時から上の子の健診。夜は残業かも"></textarea>
-      <label for="rAsk">お願いしたいこと</label>
-      <textarea id="rAsk" placeholder="例：明日の朝、ゴミ出しをお願い"></textarea>
+      <label for="rAsk">いつもと違うお願い</label>
+      <p class="small" style="margin:0 0 6px">いつもやっていることができなかった時や、お休みしたい時に。押すと文が入ります。</p>
+      <div class="chips" id="askChips">
+        <button class="chip" type="button" data-ask="今日は〇〇ができませんでした。代わりにお願いできますか？">できなかった</button>
+        <button class="chip" type="button" data-ask="明日は〇〇をお休みしたいです。お願いできますか？">お休みしたい</button>
+        <button class="chip" type="button" data-ask="明日の〇〇を代わってもらえますか？">代わってほしい</button>
+      </div>
+      <textarea id="rAsk" placeholder="例：今日は洗濯ができませんでした。明日の朝お願いできますか？"></textarea>
       <label for="rT1">ありがとう（3つ）</label>
       <input type="text" id="rT1" placeholder="例：お風呂を最後まで入れてくれてありがとう">
       <input type="text" id="rT2" placeholder="例：夜中のミルク、代わってくれてありがとう" style="margin-top:6px">
@@ -119,7 +136,8 @@
   <section data-v="week" id="v-week">
     <h2>担当表</h2>
     <p class="note">日曜の夜に、ふたりで来週の分を決める。決めたら、それ以上は増やさない。</p>
-    <div class="chips" id="wMode"><button class="chip" type="button" data-m="week" aria-pressed="true">1週間</button><button class="chip" type="button" data-m="month" aria-pressed="false">1か月</button><button class="chip" type="button" data-m="table" aria-pressed="false">一覧表</button></div>
+    <div class="chips" id="wMode"><button class="chip" type="button" data-m="week" aria-pressed="true">1週間</button><button class="chip" type="button" data-m="month" aria-pressed="false">1か月</button><button class="chip" type="button" data-m="table" aria-pressed="false">一覧表</button><button class="chip" type="button" data-m="clean" aria-pressed="false">🧹 掃除</button></div>
+    <p class="note" id="cleanNote" hidden>掃除は毎日だときついので、別のリストにしています。今週いつやるか、ふたりで相談して曜日を押してください（何回でもOK）。押した日の「今日のタスク」に出てきます。</p>
     <div class="wnav" id="wNav"><button class="sm" id="wPrev" type="button">前へ</button><b id="wLabel"></b><button class="sm" id="wNext" type="button">次へ</button></div>
     <div class="week" id="weekList"></div>
     <h3>担当表をつくる・直す</h3>
@@ -129,10 +147,11 @@
       <input type="text" id="tTitle" placeholder="例：お風呂">
       <label for="tSteps">ここまでやったら完了</label>
       <textarea id="tSteps" placeholder="例：入れる→拭く→保湿→冬は肌着＋冬用の服を着せる→脱いだ服を洗濯機へ"></textarea>
+      <label class="inl"><input type="checkbox" id="tClean"> 🧹 掃除リストに入れる（曜日は毎週ふたりで決める）</label>
       <label for="tItems">持ち物などのチェック（1行に1つ・なくてもOK）</label>
       <textarea id="tItems" placeholder="例：おしめ 5枚"></textarea>
       <div class="row">
-        <div><label for="tWho">担当</label><select id="tWho"><option value="mama">ママ</option><option value="papa">パパ</option><option value="both">ふたり</option></select></div>
+        <div><label for="tWho">担当</label><select id="tWho"><option value="">未定</option><option value="mama">ママ</option><option value="papa">パパ</option><option value="both">ふたり</option></select></div>
         <div><label for="tTime">時間</label><select id="tTime"><option>朝</option><option>昼</option><option>夕方</option><option>夜</option><option>夜中</option><option value="いつでも">いつでも</option></select></div>
       </div>
       <label>曜日</label>
@@ -177,6 +196,7 @@
       <p class="small">担当表の「上の子」「下の子」が、この名前で表示されます（ふたりのスマホで同じになります）。</p>
       <div class="btns"><button class="btn" id="kSave" type="button">保存する</button></div>
       <p class="status" id="kStatus"></p>
+      <button class="btn ghost" id="listShow" type="button" hidden>パパの保育園チェックリストを、また出す</button>
     </div>
     <div class="card">
       <h3 style="margin-top:0">ふたりのスプレッドシートにつなぐ</h3>
