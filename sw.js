@@ -1,6 +1,6 @@
 /* 一度開けば、電波がなくても使えるようにするしくみ。
    アプリを直した時は、VERSION の数字を1つ上げてください。 */
-const VERSION = 'fufu-v1.2.2';
+const VERSION = 'fufu-v1.3.0';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // 電波がある時は新しいものを、ない時は保存しておいたものを使う
   e.respondWith(
-    fetch(req, { cache: 'no-cache' }).then(res => {
+    fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' })).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))

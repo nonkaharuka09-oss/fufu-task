@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=1.2.2">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 </head>
 <body>
 <header>
@@ -37,18 +37,22 @@
     <div id="planHint"></div>
     <h2 id="tHead">今日のタスク</h2>
     <p class="note" id="tNote"></p>
+    <div id="rules"></div>
+    <div id="filtWrap">
     <p class="seglabel">見たい担当をタップ</p>
     <div class="seg" id="filt" role="group" aria-label="表示する担当">
-      <button type="button" data-f="all" aria-pressed="false">📋 ぜんぶ</button>
+      <button type="button" data-f="all" aria-pressed="false">📋 全タスク（担当を決める）</button>
       <button type="button" data-f="mine" aria-pressed="false">🙋 わたし</button>
       <button type="button" data-f="other" aria-pressed="false">🤝 あいて</button>
     </div>
+    </div>
     <div class="prog" id="prog"></div>
+    <div id="planTop"></div>
     <div id="todayList"></div>
     <div id="planBox"></div>
     <p class="stop" id="stopMsg">ここまでできたら、今日はおしまい。おつかれさま。</p>
     <details>
-      <summary>今日だけのやることを足す</summary>
+      <summary>その日だけのやることを足す</summary>
       <div class="card">
         <label for="xTitle">やること</label>
         <input type="text" id="xTitle" placeholder="例：上の子の予防接種の予約">
@@ -227,6 +231,6 @@
 
 <div id="who"><div class="card"><h2>あなたはどっち？</h2><p class="note">このスマホを使う人を選んでください。あとで上のボタンから変えられます。</p><div class="btns"><button class="btn" type="button" data-me="mama">ママ</button><button class="btn" type="button" data-me="papa">パパ</button></div></div></div>
 
-<script src="app.js?v=1.2.2"></script>
+<script src="app.js?v=1.3.0"></script>
 </body>
 </html>

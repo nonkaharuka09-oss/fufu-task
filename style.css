@@ -172,3 +172,8 @@ ul.tasks.tight{gap:3px}
 .task.compact .who{font-size:11px;padding:0 7px}
 .task.compact .cl{min-height:32px;padding:0 10px;font-size:13px}
 .band{margin:12px 0 4px}
+.rules{background:var(--soft);border-radius:14px;padding:8px 14px;margin:0 0 10px}
+.rules summary{font-weight:700;cursor:pointer}
+.rules ul{margin:6px 0 2px;padding-left:20px;font-size:14px}
+.card.brkplan{margin-top:12px}
+.card.brkplan input[type=time]{font-size:18px;min-height:44px}
