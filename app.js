@@ -474,7 +474,7 @@ function claimBtns(t, ds) {
     ? `<button type="button" class="cl ${p}" data-c="${esc(t.key)}|${p}|${ds}" aria-pressed="${has(p)}">${has(p) ? '✓ ' : ''}${NAME[p]}${me ? 'ができる' : ''}</button>`
     : `<span class="cl ro ${p}${has(p) ? ' on' : ''}" title="${NAME[p]}が選んだもの">${has(p) ? '✓ ' + NAME[p] : NAME[p] + ' −'}</span>`).join('')}</div>`;
 }
-const RULES = ['決めた時間は守る（遅れる時は、多めに見積もって連絡）', 'お風呂は、最後に上がった人が掃除する', 'ベッドは、最後に起きた人が整える', 'ゴミが溜まったら玄関に置く。そのゴミは、その日のうちに出す', '料理をしたら、使い終わった人がコンロ周りを壁まできれいにしてから次の人に渡す', '排水口の詰まりに気づいたら、気づいた人が新しいネットをつけるところまでやる（取ったゴミをその場に置かない）'];
+const RULES = ['決めた時間は守る（遅れる時は、多めに見積もって連絡）', 'お風呂は、最後に上がった人が掃除する', 'ベッドは、最後に起きた人が整える', 'ゴミが溜まったら玄関に置く。そのゴミは、その日のうちに出す', '料理をしたら、使い終わった人がコンロ周りを壁まできれいにしてから次の人に渡す', '排水口の詰まりに気づいたら、気づいた人が新しいネットをつけるところまでやる（取ったゴミをその場に置かない）', '「めんどくさい」は言わない。代わりに「疲れてる」「あとでやるね」「手伝って」と、本当の気持ちを言う'];
 function brkBox(ds, label) {
   const b = S.bplan[ds] || {};
   return `<div class="card brkplan"><b>⏰ ${label}の30分休憩、何時にする？</b><div class="row">${['mama', 'papa'].map(p => `<div><label for="bt-${p}">${NAME[p]}</label><input type="time" id="bt-${p}" data-bt="${p}|${ds}" value="${esc(b[p] || '')}"></div>`).join('')}</div></div>`;
