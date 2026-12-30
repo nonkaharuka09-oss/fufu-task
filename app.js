@@ -13,7 +13,8 @@ const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const parse = s => { const [a, b, c] = String(s).split('-').map(Number); return new Date(a, b - 1, c); };
 const WD = '日月火水木金土';
 const NAME = { mama: 'ママ', papa: 'パパ', both: 'ふたり' };
-const TIMES = ['朝', '昼', '夕方', '夜', '夜中'];
+const TIMES = ['朝', '昼', '夕方', '夜', '夜中', 'いつでも'];
+const tLabel = t => t === 'いつでも' ? 'いつでも（1日のうちに）' : t;
 const md = d => `${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）`;
 
 /* ---------- 毎日のことば（日付ごとに順番に出ます） ---------- */
@@ -32,36 +33,51 @@ const WORDS = [
 ];
 
 /* ---------- おすすめの担当表（「1週間」で入れられます） ---------- */
-const W5 = [1, 2, 3, 4, 5], ALL = [0, 1, 2, 3, 4, 5, 6];
+const W5 = [1, 2, 3, 4, 5], ALL = [0, 1, 2, 3, 4, 5, 6], WE = [0, 6], NB = [0, 1, 2, 3, 4];
+/* 上の子・下の子は、設定で入れた名前で表示されます */
+const BAG = ['おしめ 5枚', 'よだれかけ 2枚', '口拭き 2枚', '肌着 1枚', '上下の洋服 1枚ずつ'];
 const PRESET = [
-  ['朝', 'papa', [1, 4], 'ゴミ出し', '前の晩にまとめる→朝、出勤前に出す（曜日はゴミの日に合わせて直してね）'],
-  ['朝', 'papa', W5, '自分のお弁当・朝ごはん', ''],
-  ['朝', 'mama', W5, '朝ごはんの準備（子どもたち）', ''],
-  ['朝', 'papa', [0, 6], '朝ごはんの準備（休みの日）', ''],
-  ['朝', 'mama', W5, '上の子の着替え・保育園の準備', '着替え→持ち物チェック→出発'],
+  ['いつでも', 'papa', [1, 4], 'ゴミ出し', 'ゴミの日に合わせて曜日を直してね'],
+  ['いつでも', 'papa', W5, '自分のお弁当・朝ごはん', ''],
+  ['朝', 'mama', ALL, '朝ごはん（上の子）', '準備→食べさせるまで'],
+  ['朝', 'mama', W5, '朝ごはん（下の子）', '準備→食べさせるまで'],
+  ['朝', 'papa', WE, '朝ごはん（下の子）', '準備→食べさせるまで'],
+  ['朝', 'mama', W5, '着替え（上の子）', ''],
+  ['朝', 'mama', W5, '着替え（下の子）', ''],
   ['朝', 'mama', W5, '保育園の送り', ''],
-  ['昼', 'mama', ALL, '下の子の離乳食（昼）', ''],
-  ['夕方', 'mama', W5, '保育園のお迎え', ''],
-  ['夕方', 'papa', W5, '帰ってきたら30分休憩', '休憩が終わったら担当スタート'],
-  ['夜', 'mama', W5, '夜ごはん', ''],
-  ['夜', 'papa', [0, 6], '夜ごはん（休みの日）', ''],
-  ['夜', 'mama', ALL, '下の子の離乳食（夜）', ''],
-  ['夜', 'papa', ALL, 'お風呂', '入れる→拭く→保湿→冬は肌着＋冬用の服を着せる→脱いだ服を洗濯機へ（残業の日はママと交代して、次の日パパが1つ多く持つ）'],
+  ['夕方', 'mama', W5, '保育園のお迎え', '週2回はパパにお願い中。曜日が決まったら直してね'],
+  ['夕方', 'papa', W5, '30分休憩（パパ）', '帰ってきてすぐ。タイミングはふたりで決めて直してOK'],
+  ['夕方', 'mama', W5, '夜ごはんの準備', ''],
+  ['夕方', 'papa', WE, '夜ごはんの準備', ''],
+  ['夜', 'mama', ALL, '夜ごはん（上の子）', '食べさせるまで'],
+  ['夜', 'mama', W5, '夜ごはん（下の子）', '食べさせるまで'],
+  ['夜', 'papa', WE, '夜ごはん（下の子）', '食べさせるまで'],
+  ['夜', 'mama', ALL, '30分休憩（ママ）', '夜ごはんのあと。タイミングはふたりで決めて直してOK'],
+  ['夜', 'papa', ALL, 'お風呂（上の子）', '入れる→拭く→保湿→着替え→布団代わりの上着を1枚着せる→脱いだ服を洗濯機へ'],
+  ['夜', 'papa', ALL, 'お風呂（下の子）', '入れる→拭く→保湿→着替え→布団代わりの上着を2枚、確実に着せる→脱いだ服を洗濯機へ'],
   ['夜', 'papa', ALL, 'お風呂掃除', ''],
   ['夜', 'papa', ALL, '夜ごはんの片付け・食器洗い', ''],
-  ['夜', 'papa', ALL, '洗濯', '回す→干す→たたむ→しまう'],
-  ['夜', 'mama', [0, 1, 2, 3, 4], '保育園の持ち物・連絡帳の準備', ''],
+  ['いつでも', 'papa', ALL, '洗濯（自分の作業着）', '回す→干す→たたむ→しまう'],
+  ['いつでも', 'papa', ALL, '洗濯（子どもたちの服）', '回す→干す→たたむ→しまう'],
+  ['夜', 'papa', NB, '保育園の準備（上の子）', '前の晩にカバンに入れておく', BAG],
+  ['夜', 'papa', NB, '保育園の準備（下の子）', '前の晩にカバンに入れておく', [...BAG, 'ミルク180 を2本', '紙の記入・ミルクのサイン']],
+  ['夜', 'mama', NB, '保育園の連絡帳', ''],
   ['夜', 'mama', [0, 1, 3, 5], '寝かしつけ', ''],
   ['夜', 'papa', [2, 4, 6], '寝かしつけ', ''],
   ['夜', 'mama', ALL, '寝る前の片付け・ベッドを整える', '整えたあとは、大人もくずさない'],
-  ['夜中', 'mama', [0, 1, 2, 3, 4], '夜中のミルク・オムツ', '次の日が現場仕事の夜はママ'],
+  ['夜中', 'mama', NB, '夜中のミルク・オムツ', '次の日が現場仕事の夜はママ'],
   ['夜中', 'papa', [5, 6], '夜中のミルク・オムツ', '次の日が休みの夜はパパ'],
-  ['昼', 'papa', [6], '掃除機・床の片付け', ''],
+  ['いつでも', 'papa', WE, '下の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
+  ['いつでも', 'mama', WE, '上の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
+  ['いつでも', 'both', ALL, '掃除機（床）', '要相談：毎日かけたい。担当はふたりで決めて直してね'],
+  ['いつでも', 'both', [1, 3, 5, 0], '床の拭き掃除', '要相談：2日に1回くらいしたい'],
+  ['いつでも', 'both', [6], 'ベッドの布団を洗う', '要相談：頻度と担当はふたりで決めてね'],
+  ['いつでも', 'both', [], '窓拭き（全部の窓）', '要相談：月1回（毎月1日に出ます）', null, 1],
   ['昼', 'mama', [6], 'ママの1人時間（半日）', 'この間はパパが子どもたちを見る'],
   ['昼', 'papa', [0], 'パパの1人時間（半日）', 'この間はママが子どもたちを見る'],
-  ['昼', 'both', [0], '買い出し', ''],
-  ['昼', 'papa', [0], '作り置き', ''],
-  ['昼', 'mama', [0], 'シーツ交換', ''],
+  ['いつでも', 'both', [0], '買い出し', ''],
+  ['いつでも', 'papa', [0], '作り置き', ''],
+  ['いつでも', 'mama', [0], 'シーツ交換', ''],
   ['夜', 'both', [0], '来週の担当をふたりで決める', 'このアプリの「1週間」で決めて、それ以上は増やさない']
 ];
 
@@ -187,8 +203,8 @@ const errText = e => (e && e.name === 'AbortError') ? '時間がかかりすぎ�
 
 /* ================= 画面 ================= */
 let me = ls.get('fufu-me');
-const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [] };
-let weekOff = 0, filt = 'all', editId = null, arm = null, audio = null, chimedFor = null;
+const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {} };
+let weekOff = 0, monthOff = 0, wMode = 'week', filt = 'all', editId = null, arm = null, audio = null, chimedFor = null;
 const today = () => ymd(new Date());
 const other = () => me === 'mama' ? 'papa' : 'mama';
 let vMonth = (() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; })();
@@ -202,7 +218,9 @@ function refresh() {
   S.reports = list('reports').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 30);
   S.reviews = {}; list('reviews').forEach(r => { S.reviews[r.id] = r; });
   S.words = list('words').sort((a, b) => (a.at || 0) - (b.at || 0));
+  S.kids = getDoc('settings', 'kids') || {};
 }
+const nm = t => String(t || '').replace(/上の子/g, S.kids.older || '上の子').replace(/下の子/g, S.kids.younger || '下の子');
 function changed() { refresh(); render(); }
 
 /* --- 上の帯 --- */
@@ -219,14 +237,18 @@ function renderHead() {
 /* --- きょう --- */
 function tasksFor(ds) {
   const wd = parse(ds).getDay();
-  const t = S.tpl.filter(x => Array.isArray(x.days) && x.days.includes(wd)).map(x => {
+  const dn = parse(ds).getDate();
+  const t = S.tpl.filter(x => (x.dom ? Number(x.dom) === dn : Array.isArray(x.days) && x.days.includes(wd))).map(x => {
     const c = S.checks[ds + '_' + x.id];
-    return { key: 't:' + x.id, kind: 't', id: x.id, title: x.title, who: x.who, time: x.time || '朝', steps: x.steps || '', order: x.order ?? 0, done: !!c, by: c && c.by };
+    const items = Array.isArray(x.items) ? x.items : [];
+    return { key: 't:' + x.id, kind: 't', id: x.id, title: x.title, who: x.who, time: x.time || '朝', steps: x.steps || '', items, ist: (c && c.items) || {}, order: x.order ?? 0, done: !!c && c.done !== false, by: c && c.by };
   });
-  const e = S.extra.filter(x => x.date === ds).map(x => ({ key: 'e:' + x.id, kind: 'e', id: x.id, title: x.title, who: x.who, time: x.time || '夜', steps: x.steps || '', order: 999, done: !!x.done, by: x.by }));
+  const e = S.extra.filter(x => x.date === ds).map(x => ({ key: 'e:' + x.id, kind: 'e', id: x.id, title: x.title, who: x.who, time: x.time || '夜', steps: x.steps || '', items: [], ist: {}, order: 999, done: !!x.done, by: x.by }));
   return [...t, ...e].sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || a.order - b.order);
 }
 const whoTag = w => `<span class="who ${esc(NAME[w] ? w : 'both')}">${esc(NAME[w] || 'ふたり')}</span>`;
+const daysOf = x => x.dom ? `毎月${x.dom}日` : daysText(x.days);
+const daysText = d => (d || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(i => WD[i] || '').join('');
 function renderToday() {
   const ds = today(), all = tasksFor(ds);
   const cnt = w => { const l = all.filter(t => t.who === w); return [l.filter(t => t.done).length, l.length]; };
@@ -241,37 +263,75 @@ function renderToday() {
   $('todayList').innerHTML = TIMES.map(tm => {
     const g = l.filter(t => t.time === tm);
     if (!g.length) return '';
-    return `<p class="band">${tm}</p><ul class="tasks">${g.map(t => `<li class="task${t.done ? ' done' : ''}"><button class="chk" type="button" data-k="${esc(t.key)}" aria-pressed="${t.done}" aria-label="${esc(t.title)}を${t.done ? '未完了に戻す' : '完了にする'}">✓</button><div><div class="tt">${whoTag(t.who)}${esc(t.title)}</div>${t.steps ? `<div class="st">${esc(t.steps)}</div>` : ''}${t.done && t.by ? `<div class="st">${esc(NAME[t.by] || '')}がチェック</div>` : ''}</div></li>`).join('')}</ul>`;
+    return `<p class="band">${tLabel(tm)}</p><ul class="tasks">${g.map(t => `<li class="task${t.done ? ' done' : ''}"><button class="chk" type="button" data-k="${esc(t.key)}" aria-pressed="${t.done}" aria-label="${esc(nm(t.title))}を${t.done ? '未完了に戻す' : '完了にする'}">✓</button><div><div class="tt">${whoTag(t.who)}${esc(nm(t.title))}</div>${t.steps ? `<div class="st">${esc(nm(t.steps))}</div>` : ''}${t.items.length ? `<div class="items">${t.items.map((it, i) => `<button type="button" class="it" data-i="${esc(t.id)}|${i}" aria-pressed="${!!t.ist[i] || t.done}">${esc(nm(it))}</button>`).join('')}</div>` : ''}${t.done && t.by ? `<div class="st">${esc(NAME[t.by] || '')}がチェック</div>` : ''}</div></li>`).join('')}</ul>`;
   }).join('') || '<p class="note">この担当のやることは、今日はありません。</p>';
 }
 function toggle(key) {
   const ds = today(), k = key.slice(0, 1), id = key.slice(2);
   if (k === 't') {
-    const cid = ds + '_' + id;
-    if (S.checks[cid]) del('checks', cid); else put('checks', cid, { date: ds, tpl: id, by: me || '', at: Date.now() });
+    const cid = ds + '_' + id, c = S.checks[cid], x = S.tpl.find(t => t.id === id);
+    if (c && c.done !== false) del('checks', cid);
+    else { const items = {}; ((x && x.items) || []).forEach((_, i) => { items[i] = true; }); put('checks', cid, { date: ds, tpl: id, by: me || '', at: Date.now(), done: true, items }); }
   } else {
     const x = S.extra.find(e => e.id === id);
     if (x) { const { id: _, ...rest } = x; put('extra', id, { ...rest, done: !x.done, by: me || '' }); }
   }
 }
+function toggleItem(id, idx) {
+  const ds = today(), cid = ds + '_' + id, x = S.tpl.find(t => t.id === id);
+  if (!x || !Array.isArray(x.items)) return;
+  const c = S.checks[cid], items = { ...((c && c.items) || {}) };
+  if (c && c.done !== false && !c.items) x.items.forEach((_, i) => { items[i] = true; });
+  items[idx] = !items[idx];
+  const allDone = x.items.every((_, i) => items[i]);
+  put('checks', cid, { date: ds, tpl: id, by: me || '', at: Date.now(), done: allDone, items });
+}
 
-/* --- 1週間 --- */
+/* --- 1週間・1か月・一覧表 --- */
 function monday(off) { const d = new Date(); d.setHours(0, 0, 0, 0); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w + off * 7); return d; }
+const dayLine = t => `<li class="${t.done ? 'd' : ''}">${whoTag(t.who)}${esc(tLabel(t.time))}　${esc(nm(t.title))}</li>`;
 function renderWeek() {
-  const m = monday(weekOff), days = [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; });
-  $('wLabel').textContent = `${m.getMonth() + 1}/${m.getDate()} 〜 ${days[6].getMonth() + 1}/${days[6].getDate()}`;
+  document.querySelectorAll('#wMode .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.m === wMode));
+  $('wNav').hidden = wMode === 'table';
   const td = today();
-  $('weekList').innerHTML = days.map(d => {
-    const ds = ymd(d), l = tasksFor(ds), by = w => l.filter(t => t.who === w).length;
-    return `<div class="day${ds === td ? ' today' : ''}"><h4><span>${md(d)}</span><span class="small">ママ${by('mama')}・パパ${by('papa')}・ふたり${by('both')}</span></h4><ul>${l.map(t => `<li class="${t.done ? 'd' : ''}">${whoTag(t.who)}${esc(t.time)}　${esc(t.title)}</li>`).join('') || '<li class="small">なし</li>'}</ul></div>`;
-  }).join('');
+  if (wMode === 'week') {
+    const m = monday(weekOff), days = [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; });
+    $('wLabel').textContent = `${m.getMonth() + 1}/${m.getDate()} 〜 ${days[6].getMonth() + 1}/${days[6].getDate()}`;
+    $('weekList').innerHTML = days.map(d => {
+      const ds = ymd(d), l = tasksFor(ds), by = w => l.filter(t => t.who === w).length;
+      return `<div class="day${ds === td ? ' today' : ''}"><h4><span>${md(d)}</span><span class="small">ママ${by('mama')}・パパ${by('papa')}・ふたり${by('both')}</span></h4><ul>${l.map(dayLine).join('') || '<li class="small">なし</li>'}</ul></div>`;
+    }).join('');
+  } else if (wMode === 'month') {
+    const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + monthOff);
+    const y = base.getFullYear(), mo = base.getMonth(), n = new Date(y, mo + 1, 0).getDate();
+    $('wLabel').textContent = `${y}年${mo + 1}月`;
+    $('weekList').innerHTML = [...Array(n)].map((_, i) => {
+      const d = new Date(y, mo, i + 1), ds = ymd(d), l = tasksFor(ds);
+      const col = w => { const g = l.filter(t => t.who === w); return `<div><b>${NAME[w]}（${g.length}）</b><ul>${g.map(t => `<li class="${t.done ? 'd' : ''}">${esc(tLabel(t.time))}　${esc(nm(t.title))}</li>`).join('') || '<li class="small">なし</li>'}</ul></div>`; };
+      const by = w => l.filter(t => t.who === w).length;
+      return `<details class="day mday${ds === td ? ' today' : ''}"${ds === td ? ' open' : ''}><summary><span>${md(d)}</span><span class="small">ママ${by('mama')}・パパ${by('papa')}・ふたり${by('both')}</span></summary><div class="cols">${col('mama')}${col('papa')}${col('both')}</div></details>`;
+    }).join('');
+  } else {
+    const sorted = [...S.tpl].sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || (a.order ?? 0) - (b.order ?? 0));
+    $('weekList').innerHTML = sorted.length ? `<div class="scroll"><table class="stack"><thead><tr><th>やること</th><th>担当</th><th>いつ</th><th>曜日</th><th>ここまでやったら完了</th></tr></thead><tbody>${sorted.map(x => `<tr><td data-l="やること"><b>${esc(nm(x.title))}</b></td><td data-l="担当">${whoTag(x.who)}</td><td data-l="いつ">${esc(tLabel(x.time))}</td><td data-l="曜日">${esc(daysOf(x))}</td><td data-l="完了の基準">${esc(nm(x.steps))}${Array.isArray(x.items) && x.items.length ? `<br>${esc(x.items.map(nm).join('・'))}` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">担当表はまだ空です。</p>';
+  }
   const ready = !connected() || ST.last > 0;
-  $('presetBox').innerHTML = ready && !S.tpl.length ? `<div class="card"><b>おすすめの担当表を入れますか？</b><p class="small">これまでの話し合いをもとにした、たたき台です。入れたあとで自由に直せます。</p><button class="btn" id="preset" type="button">おすすめを入れる</button></div>` : '';
+  $('presetBox').innerHTML = !ready ? '' : !S.tpl.length
+    ? `<div class="card"><b>おすすめの担当表を入れますか？</b><p class="small">これまでの話し合いをもとにした、たたき台です。入れたあとで自由に直せます。</p><button class="btn" id="preset" type="button">おすすめを入れる</button></div>`
+    : `<details><summary>新しいおすすめの担当表に入れ替える</summary><div class="card"><p class="small">今の担当表を全部消して、最新のおすすめに入れ替えます。今日までのチェックは残ります。</p><button class="btn ghost" id="presetRe" type="button">${arm === 'preset' ? '本当に入れ替える' : '入れ替える'}</button></div></details>`;
   const sorted = [...S.tpl].sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || (a.order ?? 0) - (b.order ?? 0));
-  $('tplList').innerHTML = sorted.length ? sorted.map(x => `<div class="tpl"><div class="grow"><div class="tt">${whoTag(x.who)}${esc(x.title)}</div><div class="st">${esc(x.time)}・${(x.days || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(i => WD[i] || '').join('')}${x.steps ? '・' + esc(x.steps) : ''}</div></div><button class="sm" type="button" data-edit="${esc(x.id)}">直す</button><button class="sm warn" type="button" data-del="${esc(x.id)}">${arm === x.id ? '本当に消す' : '消す'}</button></div>`).join('') : '<p class="small">担当表はまだ空です。</p>';
+  $('tplList').innerHTML = sorted.length ? sorted.map(x => `<div class="tpl"><div class="grow"><div class="tt">${whoTag(x.who)}${esc(nm(x.title))}</div><div class="st">${esc(tLabel(x.time))}・${esc(daysOf(x))}${x.steps ? '・' + esc(nm(x.steps)) : ''}</div></div><button class="sm" type="button" data-edit="${esc(x.id)}">直す</button><button class="sm warn" type="button" data-del="${esc(x.id)}">${arm === x.id ? '本当に消す' : '消す'}</button></div>`).join('') : '<p class="small">担当表はまだ空です。</p>';
+}
+function addPreset() {
+  PRESET.forEach(([time, who, days, title, steps, items, dom], i) => {
+    const id = newId() + i, data = { time, who, days, title, steps, order: i };
+    if (items) data.items = items;
+    if (dom) data.dom = dom;
+    ST.docs[K('tpl', id)] = { d: data, u: Date.now(), p: 1 }; ST.out.push({ col: 'tpl', id, data });
+  });
 }
 function dayBoxes(sel) { $('tDays').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" value="${i}"${sel.includes(i) ? ' checked' : ''}>${WD[i]}</label>`).join(''); }
-function resetTplForm() { editId = null; $('tTitle').value = ''; $('tSteps').value = ''; $('tWho').value = 'papa'; $('tTime').value = '夜'; dayBoxes(ALL); $('tSave').textContent = '追加する'; $('tCancel').hidden = true; }
+function resetTplForm() { editId = null; $('tTitle').value = ''; $('tSteps').value = ''; $('tItems').value = ''; $('tWho').value = 'papa'; $('tTime').value = '夜'; dayBoxes(ALL); $('tSave').textContent = '追加する'; $('tCancel').hidden = true; }
 
 /* --- 休憩 --- */
 function remain() { const b = S.brk; if (!b || !b.active) return null; return b.start + b.mins * 60000 - Date.now(); }
@@ -369,6 +429,8 @@ function renderSettings() {
   const c = cfg();
   if (document.activeElement !== $('sUrl') && !$('sUrl').value) $('sUrl').value = c.url;
   if (document.activeElement !== $('sKey') && !$('sKey').value) $('sKey').value = c.key;
+  if (document.activeElement !== $('kOlder')) $('kOlder').value = S.kids.older || '';
+  if (document.activeElement !== $('kYounger')) $('kYounger').value = S.kids.younger || '';
   renderStatus();
 }
 function renderStatus() {
@@ -412,22 +474,28 @@ $('meBtn').addEventListener('click', openWho);
 $('who').addEventListener('click', e => { const b = e.target.closest('[data-me]'); if (b) setMe(b.dataset.me); });
 $('v-settings').addEventListener('click', e => { const b = e.target.closest('[data-setme]'); if (b) setMe(b.dataset.setme); });
 $('filt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filt = b.dataset.f; document.querySelectorAll('#filt .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderToday(); });
-$('todayList').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
+$('todayList').addEventListener('click', e => { const it = e.target.closest('[data-i]'); if (it) { const [id, i] = it.dataset.i.split('|'); toggleItem(id, Number(i)); return; } const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
+$('wMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; wMode = b.dataset.m; renderWeek(); });
+$('kSave').addEventListener('click', () => { put('settings', 'kids', { older: $('kOlder').value.trim(), younger: $('kYounger').value.trim() }); $('kStatus').textContent = '保存しました。'; });
 $('xAdd').addEventListener('click', () => { const t = $('xTitle').value.trim(); if (!t) return; put('extra', newId(), { date: today(), title: t, who: $('xWho').value, time: $('xTime').value, steps: '', done: false, at: Date.now() }); $('xTitle').value = ''; });
 $('wAdd').addEventListener('click', () => { const t = $('wText').value.trim(); if (!t) return; put('words', newId(), { text: t, at: Date.now() }); $('wText').value = ''; });
 $('wList').addEventListener('click', e => { const b = e.target.closest('[data-wdel]'); if (!b) return; const id = b.dataset.wdel; if (arm !== 'w' + id) { arm = 'w' + id; renderWords(); return; } arm = null; del('words', id); });
-$('wPrev').addEventListener('click', () => { weekOff--; renderWeek(); });
-$('wNext').addEventListener('click', () => { weekOff++; renderWeek(); });
+$('wPrev').addEventListener('click', () => { if (wMode === 'month') monthOff--; else weekOff--; renderWeek(); });
+$('wNext').addEventListener('click', () => { if (wMode === 'month') monthOff++; else weekOff++; renderWeek(); });
 $('presetBox').addEventListener('click', e => {
-  if (!e.target.closest('#preset')) return;
-  PRESET.forEach(([time, who, days, title, steps], i) => { const id = newId() + i; ST.docs[K('tpl', id)] = { d: { time, who, days, title, steps, order: i }, u: Date.now(), p: 1 }; ST.out.push({ col: 'tpl', id, data: { time, who, days, title, steps, order: i } }); });
-  persist(); changed(); flush();
+  if (e.target.closest('#preset')) { addPreset(); persist(); changed(); flush(); return; }
+  if (e.target.closest('#presetRe')) {
+    if (arm !== 'preset') { arm = 'preset'; renderWeek(); return; }
+    arm = null;
+    S.tpl.forEach(x => { ST.docs[K('tpl', x.id)] = { x: 1, u: Date.now(), p: 1 }; ST.out.push({ col: 'tpl', id: x.id, del: 1 }); });
+    addPreset(); persist(); changed(); flush();
+  }
 });
 $('tplList').addEventListener('click', e => {
   const ed = e.target.closest('[data-edit]'), de = e.target.closest('[data-del]');
   if (ed) {
     const x = S.tpl.find(t => t.id === ed.dataset.edit); if (!x) return;
-    editId = x.id; $('tTitle').value = x.title || ''; $('tSteps').value = x.steps || ''; $('tWho').value = x.who || 'mama'; $('tTime').value = x.time || '朝'; dayBoxes(x.days || []);
+    editId = x.id; $('tTitle').value = x.title || ''; $('tSteps').value = x.steps || ''; $('tItems').value = (x.items || []).join('\n'); $('tWho').value = x.who || 'mama'; $('tTime').value = x.time || '朝'; dayBoxes(x.days || []);
     $('tSave').textContent = '直す'; $('tCancel').hidden = false; $('tTitle').focus(); $('tTitle').scrollIntoView({ block: 'center' });
   }
   if (de) { const id = de.dataset.del; if (arm !== id) { arm = id; renderWeek(); return; } arm = null; del('tpl', id); }
@@ -436,8 +504,9 @@ $('tCancel').addEventListener('click', resetTplForm);
 $('tSave').addEventListener('click', () => {
   const title = $('tTitle').value.trim(); if (!title) return;
   const days = [...$('tDays').querySelectorAll('input:checked')].map(i => Number(i.value));
-  const body = { title, steps: $('tSteps').value.trim(), who: $('tWho').value, time: $('tTime').value, days };
-  if (editId) { const old = S.tpl.find(t => t.id === editId); put('tpl', editId, { ...body, order: old && old.order != null ? old.order : S.tpl.length }); }
+  const items = $('tItems').value.split('\n').map(v => v.trim()).filter(Boolean);
+  const body = { title, steps: $('tSteps').value.trim(), who: $('tWho').value, time: $('tTime').value, days, items };
+  if (editId) { const old = S.tpl.find(t => t.id === editId); if (old && old.dom && !days.length) body.dom = old.dom; put('tpl', editId, { ...body, order: old && old.order != null ? old.order : S.tpl.length }); }
   else put('tpl', newId(), { ...body, order: S.tpl.length + 100 });
   resetTplForm();
 });
