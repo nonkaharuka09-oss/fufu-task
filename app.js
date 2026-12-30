@@ -83,14 +83,15 @@ const PRESET = [
   ['いつでも', 'papa', WE, '下の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
   ['いつでも', 'mama', WE, '上の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
   ['いつでも', 'both', ALL, '床掃除（コロコロまたは掃除機）', '毎日'],
+  ['いつでも', 'both', ALL, '玄関掃除', '毎日'],
   ['朝', 'mama', ALL, 'トイレ掃除（朝）', '1日2回。朝はママ'],
   ['夜', 'papa', ALL, 'トイレ掃除（夜）', '1日2回。夜はパパ'],
   ['いつでも', 'both', [], '床の拭き掃除', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], 'ベッドカバーを外して洗う', '週1回', null, 0, 'clean'],
-  ['いつでも', 'both', [], '玄関掃除', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '鏡を拭く', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '水回りの掃除（キッチン・洗面所・お風呂）', '週1回', null, 0, 'clean'],
-  ['いつでも', 'both', [], '窓拭き（全部の窓）', '月1回くらい', null, 0, 'clean'],
+  ['いつでも', 'both', [], '窓拭き（全部の窓）', '月1回', null, 0, 'clean'],
+  ['いつでも', 'both', [], 'キッチン上の換気扇（油のベタベタ）', '月1回', null, 0, 'clean'],
   ['昼', 'mama', [6], 'ママの1人時間（半日）', 'この間はパパが子どもたちを見る'],
   ['昼', 'papa', [0], 'パパの1人時間（半日）', 'この間はママが子どもたちを見る'],
   ['いつでも', 'both', [0], '買い出し', ''],
@@ -251,9 +252,9 @@ function refresh() {
 function migrate() {
   if (connected() && !(ST.last > 0)) return;
   const m = getDoc('settings', 'migr'), v = (m && m.v) || 0;
-  if (v >= 13) return;
+  if (v >= 15) return;
   const now = Date.now(), w = (col, id, data) => { ST.docs[K(col, id)] = { d: data, u: now, p: 1 }; ST.out.push({ col, id, data }); };
-  w('settings', 'migr', { v: 13, at: now });
+  w('settings', 'migr', { v: 15, at: now });
   if (!S.tpl.length) { persist(); setTimeout(flush, 0); return; }
   const CLEAN = /掃除機|拭き掃除|布団を洗う|窓拭き/;
   S.tpl.forEach(x => {
@@ -285,6 +286,16 @@ function migrate() {
   if (v < 11) migrate11(w, now);
   if (v < 12) migrate12(w, now);
   if (v < 13) migrate13(w, now);
+  if (v < 15) {
+    S.tpl.filter(x => /窓拭き/.test(x.title || '')).forEach(x => { const { id, ...rest } = x; const ch = { cat: 'clean', days: [], steps: '月1回' }; w('tpl', id, { ...rest, ...ch }); Object.assign(x, ch); });
+    [['窓拭き（全部の窓）'], ['キッチン上の換気扇（油のベタベタ）']].forEach(([title]) => { if (S.tpl.some(x => x.title === title || (/窓拭き/.test(title) && /窓拭き/.test(x.title || '')))) return; const id = newId() + Math.random().toString(36).slice(2, 5), d = { time: 'いつでも', who: '', days: [], steps: '月1回', cat: 'clean', order: 90, title }; w('tpl', id, d); S.tpl.push({ ...d, id }); });
+  }
+  if (v < 14) {
+    const wk = S.tpl.filter(x => /洗濯.*作業着/.test(x.title || ''));
+    wk.slice(1).forEach(x => { ST.docs[K('tpl', x.id)] = { x: 1, u: now, p: 1 }; ST.out.push({ col: 'tpl', id: x.id, del: 1 }); });
+    S.tpl = S.tpl.filter(x => !wk.slice(1).includes(x));
+    S.tpl.filter(x => x.title === '玄関掃除').forEach(x => { const { id, ...rest } = x; const ch = { cat: '', days: ALL, time: 'いつでも', steps: '毎日' }; w('tpl', id, { ...rest, ...ch }); Object.assign(x, ch); });
+  }
   if (v < 9) S.tpl.forEach(x => { const t = x.title || '', ch = /夜ごはんの準備|カーテンを閉める/.test(t) ? { time: '夜' } : /30分休憩/.test(t) ? { time: '夕方', order: 51 } : /お迎え/.test(t) ? { time: '夕方', order: 50 } : null; if (ch) { const { id, ...rest } = x; w('tpl', id, { ...rest, ...ch }); Object.assign(x, ch); } });
   persist(); setTimeout(flush, 0);
 }
@@ -441,7 +452,7 @@ function claimBtns(t, ds) {
     ? `<button type="button" class="cl ${p}" data-c="${esc(t.key)}|${p}|${ds}" aria-pressed="${has(p)}">${has(p) ? '✓ ' : ''}${NAME[p]}${me ? 'ができる' : ''}</button>`
     : `<span class="cl ro ${p}${has(p) ? ' on' : ''}" title="${NAME[p]}が選んだもの">${has(p) ? '✓ ' + NAME[p] : NAME[p] + ' −'}</span>`).join('')}</div>`;
 }
-const RULES = ['決めた時間は守る（遅れる時は、多めに見積もって連絡）', 'お風呂は、最後に上がった人が掃除する', 'ベッドは、最後に起きた人が整える', 'ゴミが溜まったら玄関に置く。そのゴミは、その日のうちに出す'];
+const RULES = ['決めた時間は守る（遅れる時は、多めに見積もって連絡）', 'お風呂は、最後に上がった人が掃除する', 'ベッドは、最後に起きた人が整える', 'ゴミが溜まったら玄関に置く。そのゴミは、その日のうちに出す', '料理をしたら、使い終わった人がコンロ周りを壁まできれいにしてから次の人に渡す', '排水口の詰まりに気づいたら、気づいた人が新しいネットをつけるところまでやる（取ったゴミをその場に置かない）'];
 function brkBox(ds, label) {
   const b = S.bplan[ds] || {};
   return `<div class="card brkplan"><b>⏰ ${label}の30分休憩、何時にする？</b><div class="row">${['mama', 'papa'].map(p => `<div><label for="bt-${p}">${NAME[p]}</label><input type="time" id="bt-${p}" data-bt="${p}|${ds}" value="${esc(b[p] || '')}"></div>`).join('')}</div></div>`;
@@ -508,9 +519,12 @@ function weeklyBox() {
   const td = today(), mon = monOf(td), m = parse(mon), days = [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; });
   const cl = S.tpl.filter(x => x.cat === 'clean').sort(byRank);
   if (!cl.length) return '';
-  const doneIn = x => days.some(d => { const c = S.checks[ymd(d) + '_' + x.id]; return c && c.done !== false; });
-  const n = cl.filter(doneIn).length;
-  return `<div class="card weekly"><b>🧹 今週の掃除（週1回）　${n}/${cl.length} できた</b><p class="small">いつやるか、曜日を押して決めてね。押した日の「今日のタスク」に出てきます。</p>${cl.map(x => { const sel = (S.cplan[mon + '_' + x.id] || {}).dates || [], dn = doneIn(x); return `<div class="wk${dn ? ' ok' : ''}"><div class="tt">${dn ? '✅ ' : ''}${esc(nm(x.title))}</div><div class="dpick sm">${days.map(d => { const ds = ymd(d); return `<button type="button" data-cd="${esc(x.id)}|${mon}|${ds}" aria-pressed="${sel.includes(ds)}"${ds < td ? ' class="past"' : ''}>${WD[d.getDay()]}</button>`; }).join('')}</div></div>`; }).join('')}</div>`;
+  const isM = x => /月1/.test(x.steps || ''), ym = td.slice(0, 7);
+  const doneIn = x => isM(x) ? Object.keys(S.checks).some(k => k.startsWith(ym) && k.endsWith('_' + x.id) && S.checks[k].done !== false) : days.some(d => { const c = S.checks[ymd(d) + '_' + x.id]; return c && c.done !== false; });
+  const wk = cl.filter(x => !isM(x)), mo = cl.filter(isM);
+  const row = x => { const sel = (S.cplan[mon + '_' + x.id] || {}).dates || [], dn = doneIn(x); return `<div class="wk${dn ? ' ok' : ''}"><div class="tt">${dn ? '✅ ' : ''}${esc(nm(x.title))}</div><div class="dpick sm">${days.map(d => { const ds = ymd(d); return `<button type="button" data-cd="${esc(x.id)}|${mon}|${ds}" aria-pressed="${sel.includes(ds)}"${ds < td ? ' class="past"' : ''}>${WD[d.getDay()]}</button>`; }).join('')}</div></div>`; };
+  const nw = wk.filter(doneIn).length, nm2 = mo.filter(doneIn).length;
+  return `<div class="card weekly"><b>🧹 今週の掃除（週1回）　${nw}/${wk.length} できた</b><p class="small">いつやるか、曜日を押して決めてね。押した日の「今日のタスク」に出てきます。</p>${wk.map(row).join('')}${mo.length ? `<p class="mo-h"><b>🪟 今月の掃除（月1回）　${nm2}/${mo.length} できた</b></p><p class="small">今月まだなら、今週のどこかで曜日を押してね。</p>${mo.map(row).join('')}` : ''}</div>`;
 }
 function bathBox(ds) {
   const f = bathFirst(ds), wd = parse(ds).getDay(), weekday = wd >= 1 && wd <= 5;

@@ -206,3 +206,4 @@ ul.tasks.tight{gap:3px}
 .card.weekly .wk.ok .tt{color:var(--acc)}
 .dpick.sm button{min-height:36px;font-size:13px}
 .dpick button.past{opacity:.5}
+.card.weekly .mo-h{margin:14px 0 0;padding-top:10px;border-top:2px dashed var(--line)}
