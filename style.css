@@ -216,3 +216,6 @@ ul.tasks.tight{gap:3px}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
 .claim.cw{margin:4px 0}
 .bathbox .solo-h{margin:14px 0 0;padding-top:10px;border-top:2px dashed var(--line)}
+.claim.did{margin:4px 0}.wk .tt .small{font-weight:400}
+.card.talk{border:3px solid #e0533d;background:#fff1ee;margin:0 0 14px}
+.talk-h{font-size:20px;font-weight:700;color:#c0392b;margin:0}

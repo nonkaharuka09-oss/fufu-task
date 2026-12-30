@@ -54,9 +54,9 @@ const WASH = ['回す', '干す', 'たたむ', 'しまう'];
 /* ひとりの日（片方が飲み会・用事で遅い日）のお風呂。H＝家にいる人、R＝あとから帰ってくる人 */
 const SOLO = [
   { id: 'solo1', bath: 'H', time: '夜', order: 61, title: '🛁 ひとりで子どもたちとお風呂（入れて、あげるまで）', steps: '今日はひとりの日。お風呂掃除はしなくてOK', items: OUT_ALL },
-  { id: 'solo2', bath: 'R', time: '夜', order: 62, title: '🧽 帰ったらお風呂掃除', steps: '' },
+  { id: 'solo2', bath: 'R', time: '夜', order: 62, title: '🧽 帰ったらお風呂掃除', steps: '💬 帰ったら声かけ：「ただいま。ひとりでありがとう！お風呂掃除と寝かしつけやるから、ゆっくり休憩してきてね」' },
   { id: 'solo3', bath: 'R', time: '夜', order: 63, title: '☕ 帰ったら、相手に休憩30分をプレゼント（子どもたちを見る・寝かしつけ）', steps: '' },
-  { id: 'solo4', bath: 'H', time: '夜', order: 64, title: '⑥ 1人でゆっくりお風呂・休憩（30分）', steps: '帰ってきた人が子どもたちを見ている間に' }
+  { id: 'solo4', bath: 'H', time: '夜', order: 64, title: '⑥ 1人でゆっくりお風呂・休憩（30分）', steps: '帰ってきた人が子どもたちを見ている間に。💬 声かけ：「おかえり。お風呂掃除と寝かしつけお願いできる？今から30分、休憩もらうね😊」' }
 ];
 const tplById = id => S.tpl.find(t => t.id === id) || SOLO.find(t => t.id === id);
 const BAGALL = [...BAG.map(i => '上の子 ' + i), ...BAGY.map(i => '下の子 ' + i)];
@@ -84,19 +84,18 @@ const PRESET = [
   ['いつでも', 'papa', ALL, '洗濯（子どもたちの服）', '', WASH],
   ['夜', 'mama', ALL, '① お風呂を沸かす（先に帰ってきた人）', ''],
   ['いつでも', 'papa', NB, '保育園の持ち物・連絡帳の準備', '朝の出発までに', NURSERY],
-  ['夜', 'mama', [0, 1, 3, 5], '寝かしつけ', ''],
-  ['夜', 'papa', [2, 4, 6], '寝かしつけ', ''],
+  ['夜', 'both', ALL, '寝かしつけ', ''],
   ['夜中', 'mama', NB, '夜中のミルク・オムツ', '次の日が現場仕事の夜はママ'],
   ['夜中', 'papa', [5, 6], '夜中のミルク・オムツ', '次の日が休みの夜はパパ'],
   ['いつでも', 'papa', WE, '下の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
   ['いつでも', 'mama', WE, '上の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
   ['いつでも', 'both', ALL, '床掃除（コロコロまたは掃除機）', '毎日'],
   ['いつでも', 'both', ALL, '玄関掃除', '毎日'],
+  ['いつでも', 'both', ALL, '鏡を拭く', '毎日'],
   ['朝', 'mama', ALL, 'トイレ掃除（朝）', '1日2回。朝はママ'],
   ['夜', 'papa', ALL, 'トイレ掃除（夜）', '1日2回。夜はパパ'],
   ['いつでも', 'both', [], '部屋の床拭き掃除', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], 'ベッドカバーを外して洗う', '週1回', null, 0, 'clean'],
-  ['いつでも', 'both', [], '鏡を拭く', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '水回りの掃除（キッチン・洗面所・お風呂）', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '窓拭き（全部の窓）', '月1回', null, 0, 'clean'],
   ['いつでも', 'both', [], 'キッチン上の換気扇（油のベタベタ）', '月1回', null, 0, 'clean'],
@@ -228,7 +227,7 @@ const errText = e => (e && e.name === 'AbortError') ? '時間がかかりすぎ�
 
 /* ================= 画面 ================= */
 let me = ls.get('fufu-me');
-const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, picks: {}, bath: {}, off: {}, listHide: false };
+const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, picks: {}, bath: {}, off: {}, cdone: {}, listHide: false };
 const openRows = new Set(), autoFixed = new Set();
 let weekOff = 0, monthOff = 0, wMode = 'week', dayOff = 0, filt = ls.get('fufu-me') ? 'mine' : 'all', editId = null, arm = null, audio = null, chimedFor = null;
 const today = () => ymd(new Date());
@@ -248,6 +247,7 @@ function refresh() {
   S.claims = {}; list('claims').forEach(c => { S.claims[c.id] = c; });
   S.plans = {}; list('plan').forEach(c => { S.plans[c.id] = c; });
   S.listHide = !!(getDoc('settings', 'list') || {}).hidePapa;
+  S.cdone = {}; list('cdone').forEach(c => { S.cdone[c.id] = c; });
   S.off = {}; list('off').forEach(c => { S.off[c.id] = c; });
   S.bath = {}; list('bath').forEach(c => { S.bath[c.id] = c; });
   S.picks = {}; list('picks').forEach(c => { S.picks[c.id] = c; });
@@ -271,7 +271,18 @@ function plan1231() {
   });
   if (!(S.bath[ds] || {}).solo) { const data = { first: '', solo: 'papa', at: now }; w('bath', ds, data); S.bath[ds] = data; }
   const eid = 'onsen1231';
-  if (!S.extra.some(x => x.id === eid)) { const data = { date: ds, title: '♨️ ママは9時半から温泉（そのあとはパパにおまかせ）', who: 'mama', time: '朝', steps: '', done: false, by: 'mama' }; w('extra', eid, data); S.extra.push({ ...data, id: eid }); }
+  if (!S.extra.some(x => x.id === eid)) { const data = { date: ds, title: '♨️ ママは9時半から温泉（夕方に帰る予定。それまではパパにおまかせ）', who: 'mama', time: '朝', steps: '', done: false, by: 'mama' }; w('extra', eid, data); S.extra.push({ ...data, id: eid }); }
+  persist(); setTimeout(flush, 0);
+}
+/* 12/31の追加：ママは夕方に帰るので、夜ごはんの片付けと寝かしつけはママ */
+function plan1231b() {
+  const ds = '2026-12-31';
+  if (!S.tpl.length || today() > ds || getDoc('settings', 'oneoff1231b')) return;
+  const now = Date.now(), w = (col, id, data) => { ST.docs[K(col, id)] = { d: data, u: now, p: 1 }; ST.out.push({ col, id, data }); };
+  w('settings', 'oneoff1231b', { at: now });
+  S.tpl.filter(x => /夜ごはんの片付け|寝かしつけ/.test(x.title || '')).forEach(x => { const data = { mama: true, papa: false, ok: true }; w('claims', ds + '_' + x.id, data); S.claims[ds + '_' + x.id] = data; });
+  const ex = S.extra.find(x => x.id === 'onsen1231');
+  if (ex) { const { id, ...rest } = ex; const data = { ...rest, title: '♨️ ママは9時半から温泉（夕方に帰る予定。それまではパパにおまかせ）' }; w('extra', id, data); ex.title = data.title; }
   persist(); setTimeout(flush, 0);
 }
 function dedupe() {
@@ -279,11 +290,18 @@ function dedupe() {
   const now = Date.now(); let changed = false;
   S.tpl.forEach(x => {
     const r = RENAME.find(([re]) => re.test(x.title || ''));
-    if (/^(床掃除|玄関掃除)/.test(r ? r[1] : x.title || '') && (x.cat === 'clean' || (x.days || []).length !== 7)) { const { id, ...rest } = x; const ch = { title: r ? r[1] : x.title, cat: '', days: ALL, time: 'いつでも', steps: '毎日' }; Object.assign(x, ch); ST.docs[K('tpl', id)] = { d: { ...rest, ...ch }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest, ...ch } }); changed = true; return; }
+    if (/^(床掃除|玄関掃除|鏡を拭く)/.test(r ? r[1] : x.title || '') && (x.cat === 'clean' || (x.days || []).length !== 7)) { const { id, ...rest } = x; const ch = { title: r ? r[1] : x.title, cat: '', days: ALL, time: 'いつでも', steps: '毎日' }; Object.assign(x, ch); ST.docs[K('tpl', id)] = { d: { ...rest, ...ch }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest, ...ch } }); changed = true; return; }
     if (r && x.title !== r[1]) { const { id, ...rest } = x; x.title = r[1]; ST.docs[K('tpl', id)] = { d: { ...rest, title: r[1] }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest, title: r[1] } }); changed = true; }
   });
   const seen = {}, gone = [];
-  [...S.tpl].sort((a, b) => String(a.id).localeCompare(String(b.id))).forEach(x => { const k = (x.title || '').trim(); if (!k) return; if (seen[k]) gone.push(x.id); else seen[k] = 1; });
+  [...S.tpl].sort((a, b) => String(a.id).localeCompare(String(b.id))).forEach(x => {
+    const k = (x.title || '').trim(); if (!k) return;
+    if (seen[k]) {
+      gone.push(x.id); const keep = seen[k];
+      if (Array.isArray(keep.days) && Array.isArray(x.days) && x.days.some(d => !keep.days.includes(d))) { const days = [...new Set([...keep.days, ...x.days])].sort(); keep.days = days; const { id, ...rest } = keep; ST.docs[K('tpl', id)] = { d: { ...rest }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest } }); changed = true; }
+    } else seen[k] = x;
+  });
+  S.tpl.filter(x => x.title === '寝かしつけ' && Array.isArray(x.days) && x.days.length < 7 && !S.tpl.some(y => y !== x && y.title === '寝かしつけ')).forEach(x => { x.days = ALL.slice(); const { id, ...rest } = x; ST.docs[K('tpl', id)] = { d: { ...rest }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest } }); changed = true; });
   gone.forEach(id => { ST.docs[K('tpl', id)] = { x: 1, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, del: 1 }); });
   if (gone.length) S.tpl = S.tpl.filter(x => !gone.includes(x.id));
   if (changed || gone.length) { persist(); setTimeout(flush, 0); }
@@ -292,6 +310,7 @@ function migrate() {
   if (connected() && !(ST.last > 0)) return;
   dedupe();
   plan1231();
+  plan1231b();
   const m = getDoc('settings', 'migr'), v = (m && m.v) || 0;
   if (v >= 17) return;
   const now = Date.now(), w = (col, id, data) => { ST.docs[K(col, id)] = { d: data, u: now, p: 1 }; ST.out.push({ col, id, data }); };
@@ -496,8 +515,9 @@ function tasksFor(ds) {
     const c = S.checks[ds + '_' + x.id];
     const items = Array.isArray(x.items) ? x.items : [];
     const cpw = x.cat === 'clean' ? (S.cplan[mon + '_' + x.id] || {}).who || '' : x.bath === 'H' ? solo : x.bath === 'R' ? (solo === 'mama' ? 'papa' : 'mama') : '';
-    const bf = x.bath ? bathFirst(ds) : '', cw = cpw ? cpw : x.bath ? (bf ? (x.bath === 'F' ? bf : bf === 'mama' ? 'papa' : 'mama') : null) : claimWho(S.claims[ds + '_' + x.id]);
-    return { key: 't:' + x.id, kind: 't', id: x.id, title: x.title, who: cw || x.who || '', ok: !!(S.claims[ds + '_' + x.id] || {}).ok || (!cw && x.who === 'both'), raw: x.bath || cpw ? null : S.claims[ds + '_' + x.id] || null, bath: x.bath || '', lock: !!cpw, sug: x.sug || '', time: x.time || '朝', steps: x.steps || '', items, ist: (c && c.items) || {}, order: x.order ?? 0, done: !!c && c.done !== false, by: c && c.by };
+    const dbl = /掃除|鏡|拭/.test(x.title || '') && !x.bath, rw = S.claims[ds + '_' + x.id] || {};
+    const bf = x.bath ? bathFirst(ds) : '', cw = cpw ? cpw : dbl && rw.mama && rw.papa ? 'both' : x.bath ? (bf ? (x.bath === 'F' ? bf : bf === 'mama' ? 'papa' : 'mama') : null) : claimWho(S.claims[ds + '_' + x.id]);
+    return { key: 't:' + x.id, kind: 't', id: x.id, title: x.title, who: cw || x.who || '', ok: !!rw.ok || (!cw && x.who === 'both') || (dbl && rw.mama && rw.papa), raw: x.bath || cpw ? null : S.claims[ds + '_' + x.id] || null, bath: x.bath || '', lock: !!cpw, sug: x.sug || '', time: x.time || '朝', steps: x.steps || '', items, ist: (c && c.items) || {}, order: x.order ?? 0, done: !!c && c.done !== false, by: c && c.by };
   });
   const e = S.extra.filter(x => x.date === ds).map(x => ({ key: 'e:' + x.id, kind: 'e', id: x.id, title: x.title, who: x.who || '', sug: '', time: x.time || '夜', steps: x.steps || '', items: [], ist: {}, order: 999, done: !!x.done, by: x.by }));
   return [...t, ...e].sort(byRank);
@@ -550,7 +570,7 @@ function renderToday() {
       const inp = me && ps.includes(me) ? `<label class="bt-in">わたしの休憩は何時から？ <input type="time" data-bt="${me}|${ds}" value="${esc(b[me] || '')}"></label>` : '';
       return lines + inp;
     })() : '';
-    const dup = mode !== 'check' && t.raw && t.raw.mama && t.raw.papa && !t.raw.ok ? '<div class="st dup">ふたりとも選んだので、パパにおまかせ</div>' : '';
+    const dup = mode !== 'check' && t.raw && t.raw.mama && t.raw.papa && !t.raw.ok && t.who !== 'both' ? '<div class="st dup">ふたりとも選んだので、パパにおまかせ</div>' : '';
     return `<li class="task compact${t.done && mode === 'check' ? ' done' : ''}${papaList ? ' wrap' : ''}">${chk}<div class="grow"><div class="tt"${t.steps ? ` data-exp="${esc(t.key)}" role="button" tabindex="0"` : ''}>${tag}${esc(nm(t.title))}${t.steps ? `<span class="more">${openRows.has(t.key) ? '▲' : '▼'}</span>` : ''}</div>${dup}${bt}${papaList ? itemsHtml : (mode === 'check' && t.items.length ? `<div class="st">チェック項目${t.items.length}個（左の✓でまとめてチェック）</div>` : '')}${t.steps && openRows.has(t.key) ? `<div class="st">${esc(nm(t.steps))}</div>` : ''}</div>${showClaim ? claimBtns(t, ds) : ''}</li>`;
   };
   const bands = arr => TIMES.map(tm => {
@@ -564,6 +584,7 @@ function renderToday() {
   } else $('todayList').innerHTML = bands(l) || `<p class="note">${mode === 'check' ? 'まだ担当が入っていません。「全タスク」で名前を押すと、ここに入ります。' : 'やることはありません。'}</p>`;
   $('stopMsg').hidden = mode !== 'check';
   $('weeklyBox').innerHTML = planning ? '' : weeklyBox();
+  $('talkTop').innerHTML = talkTop();
   { const off = isOff(ds), wd = parse(ds).getDay(), we = wd === 0 || wd === 6, lab = planning ? '明日' : '今日';
     $('offBox').innerHTML = `<div class="offbox${off ? ' on' : ''}"><span>${off ? `🏖 ${lab}はお休みの日（土日と同じタスク）` : `🏢 ${lab}は平日（保育園・仕事あり）`}</span><button type="button" class="btn ghost sm" data-off="${ds}|${off ? 0 : 1}">${off ? '平日にする' : 'お休みの日にする'}</button></div>`; }
   $('planBox').innerHTML = '';
@@ -581,15 +602,27 @@ function weeklyBox() {
   const cl = S.tpl.filter(x => x.cat === 'clean').sort(byRank);
   if (!cl.length) return '';
   const isM = x => /月1/.test(x.steps || ''), ym = td.slice(0, 7);
-  const doneIn = x => isM(x) ? Object.keys(S.checks).some(k => k.startsWith(ym) && k.endsWith('_' + x.id) && S.checks[k].done !== false) : days.some(d => { const c = S.checks[ymd(d) + '_' + x.id]; return c && c.done !== false; });
+  const inP = (x, k) => isM(x) ? k.startsWith(ym) : days.some(d => k.startsWith(ymd(d)));
+  const cnt = (x, p) => Object.keys(S.cdone).filter(k => k.endsWith('_' + x.id) && inP(x, k) && S.cdone[k][p]).length;
+  const doneIn = x => cnt(x, 'mama') + cnt(x, 'papa') > 0 || doneIn0(x);
+  const doneIn0 = x => isM(x) ? Object.keys(S.checks).some(k => k.startsWith(ym) && k.endsWith('_' + x.id) && S.checks[k].done !== false) : days.some(d => { const c = S.checks[ymd(d) + '_' + x.id]; return c && c.done !== false; });
   const wk = cl.filter(x => !isM(x)), mo = cl.filter(isM);
-  const row = x => { const sel = (S.cplan[mon + '_' + x.id] || {}).dates || [], dn = doneIn(x); return `<div class="wk${dn ? ' ok' : ''}"><div class="tt">${dn ? '✅ ' : ''}${esc(nm(x.title))}</div><div class="claim cw">${['mama', 'papa', 'both'].map(p => { const on = (S.cplan[mon + '_' + x.id] || {}).who === p; return `<button type="button" class="cl ${p}" data-cw="${esc(x.id)}|${mon}|${p}" aria-pressed="${on}">${on ? '✓ ' : ''}${p === 'both' ? 'ふたりで' : NAME[p]}</button>`; }).join('')}</div><div class="dpick sm">${days.map(d => { const ds = ymd(d); return `<button type="button" data-cd="${esc(x.id)}|${mon}|${ds}" aria-pressed="${sel.includes(ds)}"${ds < td ? ' class="past"' : ''}>${WD[d.getDay()]}</button>`; }).join('')}</div></div>`; };
+  const row = x => { const sel = (S.cplan[mon + '_' + x.id] || {}).dates || [], dn = doneIn(x); return `<div class="wk${dn ? ' ok' : ''}"><div class="tt">${dn ? '✅ ' : ''}${esc(nm(x.title))}<span class="small">　${isM(x) ? '今月' : '今週'}：ママ${cnt(x, 'mama')}回・パパ${cnt(x, 'papa')}回</span></div><div class="claim did">${['mama', 'papa'].map(p => { const on = !!(S.cdone[td + '_' + x.id] || {})[p]; return `<button type="button" class="cl ${p}" data-did="${esc(x.id)}|${p}" aria-pressed="${on}">${on ? '✅ ' : ''}今日${NAME[p]}がやった</button>`; }).join('')}</div><div class="claim cw">${['mama', 'papa', 'both'].map(p => { const on = (S.cplan[mon + '_' + x.id] || {}).who === p; return `<button type="button" class="cl ${p}" data-cw="${esc(x.id)}|${mon}|${p}" aria-pressed="${on}">${on ? '✓ ' : ''}${p === 'both' ? 'ふたりで' : NAME[p]}</button>`; }).join('')}</div><div class="dpick sm">${days.map(d => { const ds = ymd(d); return `<button type="button" data-cd="${esc(x.id)}|${mon}|${ds}" aria-pressed="${sel.includes(ds)}"${ds < td ? ' class="past"' : ''}>${WD[d.getDay()]}</button>`; }).join('')}</div></div>`; };
   const nw = wk.filter(doneIn).length, nm2 = mo.filter(doneIn).length;
-  return `<div class="card weekly"><b>🧹 今週やること（週1回）　${nw}/${wk.length} できた</b><p class="small">だれがやるかと、いつやるか（曜日）を押して決めてね。押した日の「今日のタスク」に出てきます。</p>${wk.map(row).join('')}${mo.length ? `<p class="mo-h"><b>🪟 今月の掃除（月1回）　${nm2}/${mo.length} できた</b></p><p class="small">今月まだなら、今週のどこかで曜日を押してね。</p>${mo.map(row).join('')}` : ''}</div>`;
+  return `<div class="card weekly"><b>🧹 今週やること（週1回）　${nw}/${wk.length} できた</b><p class="small">だれがやるかと、いつやるか（曜日）を押して決めてね。やったら「今日○○がやった」を押してね。<b>ふたりとも同じ日にやってもOK</b>（多いほどきれいになるので、何回でも数えます）。押した日の「今日のタスク」に出てきます。</p>${wk.map(row).join('')}${mo.length ? `<p class="mo-h"><b>🪟 今月の掃除（月1回）　${nm2}/${mo.length} できた</b></p><p class="small">今月まだなら、今週のどこかで曜日を押してね。</p>${mo.map(row).join('')}` : ''}</div>`;
 }
 function bathBox(ds) {
   const sb = S.bath[ds] || {}, solo = sb.solo || '', f = solo ? '' : bathFirst(ds), weekday = !isOff(ds);
   return `<div class="card bathbox"><b>🛁 ${ds === today() ? '今日' : '明日'}のお風呂、先に1人で入るのは？</b><p class="small">先に入った人は休憩のあと子どもたちをあげる（アウト）、あとの人は子どもたちと入って洗う（イン）→そのまま休憩、になります。${weekday ? '平日はパパが先（作業着の汚れを落とすため）。' : '土日はお風呂を沸かすのを忘れやすいので、スマホの時計で夕方にアラームをかけておくと安心です。'}</p><p class="small">※平日でも、ママがどうしても早く1人で入りたい時は「ママが先」を押してください。</p><div class="claim">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-bath="${p}|${ds}" aria-pressed="${f === p}">${f === p ? '✓ ' : ''}${NAME[p]}が先</button>`).join('')}</div>${f || solo ? '' : '<p class="ng small">まだ決まっていません</p>'}<p class="solo-h"><b>🍻 片方が飲み会・用事で遅い日は「ひとりの日」</b></p><p class="small">家にいる人が子どもたちとお風呂（掃除はしなくてOK）。帰ってきた人がお風呂掃除をして、家にいた人に30分休憩をあげます。</p><div class="claim">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-bath="solo_${p}|${ds}" aria-pressed="${solo === p}">${solo === p ? '✓ ' : ''}今日は${NAME[p]}だけ</button>`).join('')}</div>${solo ? `<p class="small">今日はひとりの日です。${NAME[solo]}がお風呂、${NAME[solo === 'mama' ? 'papa' : 'mama']}は帰ったらお風呂掃除と休憩のプレゼント。もとに戻す時は、もう一度押してね。</p>` : ''}</div>`;
+}
+function talkTop() {
+  return [today(), tomorrowOf()].map(ds => {
+    const pk = S.picks[ds] || {}; if (!(pk.mama && pk.papa)) return '';
+    const all = tasksFor(ds), both = all.filter(t => t.who === 'both' && !t.ok && t.kind === 't'), none = all.filter(t => !t.who && !t.bath), l = [...both, ...none];
+    if (!l.length) { if (!(S.plans[ds] || {}).fixed && !autoFixed.has(ds)) { autoFixed.add(ds); setTimeout(() => put('plan', ds, { fixed: true, by: 'auto', at: Date.now() }), 0); } return ''; }
+    const day = ds === today() ? '今日' : '明日';
+    return `<div class="card talk"><p class="talk-h">🗣 話し合おう！ ${day}（${md(parse(ds))}）の分 ${l.length}個</p><p class="small">ふたりで相談して、だれがやるか押してね。全部決まると、自動で「${day}はこれでいく！」になります。</p><ul class="cmpl">${l.map(t => `<li><div class="tt">${esc(nm(t.title))}</div><div class="claim">${[['mama', 'ママ'], ['papa', 'パパ'], ['both', 'ふたりで']].map(([w, lb]) => `<button type="button" class="cl ${w === 'both' ? '' : w}" data-res="${esc(t.key)}|${w}|${ds}">${lb}</button>`).join('')}</div></li>`).join('')}</ul></div>`;
+  }).join('');
 }
 function compareBox(ds, all) {
   const pk = S.picks[ds] || {}, st = p => pk[p] ? '<span class="ok">選び終わった ✓</span>' : '<span class="ng">まだ選んでいます</span>';
@@ -885,6 +918,7 @@ $('dayTab').addEventListener('click', e => { const b = e.target.closest('[data-d
 $('planHint').addEventListener('click', e => { if (e.target.closest('[data-goplan]')) { dayOff = 1; renderToday(); window.scrollTo(0, 0); } });
 const onBt = e => { const i = e.target.closest('[data-bt]'); if (!i) return; const [p, d] = i.dataset.bt.split('|'); const cur = S.bplan[d] || {}; put('bplan', d, { mama: cur.mama || '', papa: cur.papa || '', [p]: i.value, at: Date.now() }); };
 $('planBox').addEventListener('change', onBt); $('todayList').addEventListener('change', onBt); $('planTop').addEventListener('change', onBt);
+$('talkTop').addEventListener('click', e => { const rb = e.target.closest('[data-res]'); if (rb) { const [k, w, d] = rb.dataset.res.split('|'); resolve(k, w, d); } });
 $('offBox').addEventListener('click', e => { const ob = e.target.closest('[data-off]'); if (ob) { const [d, v] = ob.dataset.off.split('|'); put('off', d, { on: v === '1', at: Date.now() }); } });
 $('planTop').addEventListener('click', e => {
   const bb = e.target.closest('[data-bath]'); if (bb) { const [p, d] = bb.dataset.bath.split('|'), cur = S.bath[d] || {}; if (p.startsWith('solo_')) { const who = p.slice(5); put('bath', d, { first: cur.first || '', solo: cur.solo === who ? '' : who, at: Date.now() }); } else put('bath', d, { first: p, solo: '', at: Date.now() }); return; }
@@ -899,6 +933,7 @@ $('todayList').addEventListener('click', e => { const ex = e.target.closest('[da
 const onCd = e => { const b = e.target.closest('[data-cd]'); if (!b) return; const [id, mon, ds] = b.dataset.cd.split('|'); const cid = mon + '_' + id, cur = ((S.cplan[cid] || {}).dates || []).slice(); const i = cur.indexOf(ds); if (i >= 0) cur.splice(i, 1); else cur.push(ds); cur.sort(); put('cplan', cid, { who: (S.cplan[cid] || {}).who || '', dates: cur, at: Date.now() }); };
 const onCw = e => { const b = e.target.closest('[data-cw]'); if (!b) return; const [id, mon, p] = b.dataset.cw.split('|'), cid = mon + '_' + id, cur = S.cplan[cid] || {}; put('cplan', cid, { dates: cur.dates || [], who: cur.who === p ? '' : p, at: Date.now() }); };
 $('weeklyBox').addEventListener('click', onCw);
+$('weeklyBox').addEventListener('click', e => { const b = e.target.closest('[data-did]'); if (!b) return; const [id, p] = b.dataset.did.split('|'), cid = today() + '_' + id, cur = S.cdone[cid] || {}; put('cdone', cid, { mama: !!cur.mama, papa: !!cur.papa, [p]: !cur[p], at: Date.now() }); });
 $('weekList').addEventListener('click', onCd); $('weeklyBox').addEventListener('click', onCd);
 $('wMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; wMode = b.dataset.m; renderWeek(); });
 $('listShow').addEventListener('click', () => put('settings', 'list', { hidePapa: false }));
