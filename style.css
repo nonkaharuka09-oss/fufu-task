@@ -197,3 +197,12 @@ ul.tasks.tight{gap:3px}
 .st.dup{color:var(--papa);font-weight:700}
 .cmp .btn.line{display:block;text-align:center;margin-top:8px}
 .card.bathbox{border:2px solid var(--papa);margin:10px 0}
+.rules{background:var(--soft);border:3px solid var(--sun);border-radius:18px;padding:12px 16px;margin:0 0 14px}
+.rules-h{font-size:19px;font-weight:700;margin:0}
+.rules ol{margin:8px 0 2px;padding-left:22px;font-size:16px;font-weight:700;line-height:1.7}
+.rules .small{margin:2px 0 0}
+.card.weekly{border:3px solid var(--acc);margin:16px 0}
+.card.weekly .wk{padding:6px 0;border-top:1px solid var(--line)}
+.card.weekly .wk.ok .tt{color:var(--acc)}
+.dpick.sm button{min-height:36px;font-size:13px}
+.dpick button.past{opacity:.5}

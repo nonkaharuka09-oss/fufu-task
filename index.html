@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=1.9.0">
+<link rel="stylesheet" href="style.css?v=2.0.0">
 </head>
 <body>
 <header>
@@ -30,6 +30,7 @@
   <div class="conn" id="conn">まだスプレッドシートにつながっていません。このスマホの中だけに保存されます。<a href="#settings">設定からつなぐ</a></div>
 
   <section data-v="today" id="v-today">
+    <div id="rules"></div>
     <div class="seg day" id="dayTab" role="group" aria-label="日にち">
       <button type="button" data-d="0" aria-pressed="true">☀️ 今日のタスク</button>
       <button type="button" data-d="1" aria-pressed="false">🌙 明日の分担を決める</button>
@@ -37,7 +38,6 @@
     <div id="planHint"></div>
     <h2 id="tHead">今日のタスク</h2>
     <p class="note" id="tNote"></p>
-    <div id="rules"></div>
     <div id="filtWrap">
     <p class="seglabel">見たい担当をタップ</p>
     <div class="seg" id="filt" role="group" aria-label="表示する担当">
@@ -51,6 +51,7 @@
     <div id="todayList"></div>
     <div id="planBox"></div>
     <p class="stop" id="stopMsg">ここまでできたら、今日はおしまい。おつかれさま。</p>
+    <div id="weeklyBox"></div>
     <details>
       <summary>その日だけのやることを足す</summary>
       <div class="card">
@@ -99,7 +100,15 @@
       <h3>✅ 明日のわたしのタスク</h3>
       <div id="rTasks"></div>
       <label for="rPlan">明日のいつもと違う予定</label>
-      <textarea id="rPlan" placeholder="例：10時から上の子の健診。夜は残業かも"></textarea>
+      <p class="small" style="margin:0 0 6px">押すと文が入ります。〇〇のところを書きかえてね。</p>
+      <div class="chips" id="planChips">
+        <button class="chip" type="button" data-plan="明日は残業かもしれません。分かったらすぐ連絡します。">残業かも</button>
+        <button class="chip" type="button" data-plan="明日は〇〇分くらい遅くなります。">〇分遅くなる</button>
+        <button class="chip" type="button" data-plan="明日は〇〇時ごろに帰ります。">〇時に帰る</button>
+        <button class="chip" type="button" data-plan="明日は〇〇時から〇〇時まで、Zoomがあります。その間、子どもたちをお願いします。">〇時からZoom</button>
+        <button class="chip" type="button" data-plan="明日は〇〇の予定があります。">ほかの予定</button>
+      </div>
+      <textarea id="rPlan" placeholder="例：明日は20時からZoomがあります"></textarea>
       <label for="rAsk">いつもと違うお願い</label>
       <p class="small" style="margin:0 0 6px">いつもやっていることができなかった時や、お休みしたい時に。押すと文が入ります。</p>
       <div class="chips" id="askChips">
@@ -224,6 +233,6 @@
 
 <div id="who"><div class="card"><h2>あなたはどっち？</h2><p class="note">このスマホを使う人を選んでください。あとで上のボタンから変えられます。</p><div class="btns"><button class="btn" type="button" data-me="mama">ママ</button><button class="btn" type="button" data-me="papa">パパ</button></div></div></div>
 
-<script src="app.js?v=1.9.0"></script>
+<script src="app.js?v=2.0.0"></script>
 </body>
 </html>

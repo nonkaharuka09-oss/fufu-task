@@ -41,16 +41,16 @@ const BAGY = [...BAG, 'ミルク180 を2本', '紙の記入・ミルクのサイ
 const OUT_O = ['体を拭く', '保湿', '着替え', '布団代わりの上着 1枚', '脱いだ服を洗濯機へ'];
 const OUT_Y = ['体を拭く', '保湿', '着替え', '布団代わりの上着 2枚（冬は確実に）', '脱いだ服を洗濯機へ'];
 /* お風呂と休憩の流れ。F＝先に1人で入る人、S＝あとに子どもたちと入る人（毎日、どっちが先かを選ぶ。平日はパパが先） */
+const OUT_ALL = ['体を拭く', '保湿', '着替え', '布団代わりの上着（上の子1枚・下の子2枚 ※冬は確実に）', '脱いだ服を洗濯機へ'];
 const BATHFLOW = [
-  ['F', '① お風呂を沸かす', ''],
   ['F', '② 先に1人でお風呂（汚れを落として、そのまま休憩30分）', 'この時間が休憩'],
   ['S', '② 休憩中の人のかわりに、子どもたちを見る', ''],
   ['S', '③ 子どもたちとお風呂に入って洗う（イン）', ''],
-  ['F', '④ 子どもたちをあげる（上の子）', '', OUT_O],
-  ['F', '④ 子どもたちをあげる（下の子）', '', OUT_Y],
+  ['F', '④ 子どもたちをあげる（アウト）', '', OUT_ALL],
   ['F', '⑤ 休憩中の人のかわりに、子どもたちを見る', ''],
-  ['S', '⑥ 1人でお風呂でゆっくり休憩（30分）', 'この時間が休憩。最後に上がるので、お風呂掃除も']
+  ['S', '⑥ 1人でお風呂でゆっくり休憩（30分）', '最後に上がるので、お風呂掃除も']
 ];
+const WASH = ['回す', '干す', 'たたむ', 'しまう'];
 const BAGALL = [...BAG.map(i => '上の子 ' + i), ...BAGY.map(i => '下の子 ' + i)];
 const NURSERY = [...BAGALL, '連絡帳を書く'];
 const PRESET = [
@@ -72,8 +72,9 @@ const PRESET = [
   ['夜', 'mama', ALL, '夜ごはんを食べさせる（上の子）', ''],
   ['夜', 'mama', ALL, '夜ごはんを食べさせる（下の子）', ''],
   ['夜', 'papa', ALL, '夜ごはんの片付け・食器洗い', ''],
-  ['いつでも', 'papa', ALL, '洗濯（自分の作業着）', '回す→干す→たたむ→しまう'],
-  ['いつでも', 'papa', ALL, '洗濯（子どもたちの服）', '回す→干す→たたむ→しまう'],
+  ['いつでも', 'papa', ALL, '洗濯（自分の作業着）', '', WASH],
+  ['いつでも', 'papa', ALL, '洗濯（子どもたちの服）', '', WASH],
+  ['夜', 'mama', ALL, '① お風呂を沸かす（先に帰ってきた人）', ''],
   ['いつでも', 'papa', NB, '保育園の持ち物・連絡帳の準備', '朝の出発までに', NURSERY],
   ['夜', 'mama', [0, 1, 3, 5], '寝かしつけ', ''],
   ['夜', 'papa', [2, 4, 6], '寝かしつけ', ''],
@@ -81,9 +82,14 @@ const PRESET = [
   ['夜中', 'papa', [5, 6], '夜中のミルク・オムツ', '次の日が休みの夜はパパ'],
   ['いつでも', 'papa', WE, '下の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
   ['いつでも', 'mama', WE, '上の子のお世話（休日）', '休みの日は、下の子はパパ・上の子はママ、の分け方でもOK'],
-  ['いつでも', 'both', ALL, '掃除機またはコロコロ', ''],
-  ['いつでも', 'both', [], '床の拭き掃除', '週1回は必ず', null, 0, 'clean'],
-  ['いつでも', 'both', [], '布団カバーを洗う', '週1回は必ず', null, 0, 'clean'],
+  ['いつでも', 'both', ALL, '床掃除（コロコロまたは掃除機）', '毎日'],
+  ['朝', 'mama', ALL, 'トイレ掃除（朝）', '1日2回。朝はママ'],
+  ['夜', 'papa', ALL, 'トイレ掃除（夜）', '1日2回。夜はパパ'],
+  ['いつでも', 'both', [], '床の拭き掃除', '週1回', null, 0, 'clean'],
+  ['いつでも', 'both', [], 'ベッドカバーを外して洗う', '週1回', null, 0, 'clean'],
+  ['いつでも', 'both', [], '玄関掃除', '週1回', null, 0, 'clean'],
+  ['いつでも', 'both', [], '鏡を拭く', '週1回', null, 0, 'clean'],
+  ['いつでも', 'both', [], '水回りの掃除（キッチン・洗面所・お風呂）', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '窓拭き（全部の窓）', '月1回くらい', null, 0, 'clean'],
   ['昼', 'mama', [6], 'ママの1人時間（半日）', 'この間はパパが子どもたちを見る'],
   ['昼', 'papa', [0], 'パパの1人時間（半日）', 'この間はママが子どもたちを見る'],
@@ -245,9 +251,9 @@ function refresh() {
 function migrate() {
   if (connected() && !(ST.last > 0)) return;
   const m = getDoc('settings', 'migr'), v = (m && m.v) || 0;
-  if (v >= 11) return;
+  if (v >= 13) return;
   const now = Date.now(), w = (col, id, data) => { ST.docs[K(col, id)] = { d: data, u: now, p: 1 }; ST.out.push({ col, id, data }); };
-  w('settings', 'migr', { v: 11, at: now });
+  w('settings', 'migr', { v: 13, at: now });
   if (!S.tpl.length) { persist(); setTimeout(flush, 0); return; }
   const CLEAN = /掃除機|拭き掃除|布団を洗う|窓拭き/;
   S.tpl.forEach(x => {
@@ -277,8 +283,41 @@ function migrate() {
   if (v < 8) migrate8(w, now);
   if (v < 10) migrate10(w, now);
   if (v < 11) migrate11(w, now);
+  if (v < 12) migrate12(w, now);
+  if (v < 13) migrate13(w, now);
   if (v < 9) S.tpl.forEach(x => { const t = x.title || '', ch = /夜ごはんの準備|カーテンを閉める/.test(t) ? { time: '夜' } : /30分休憩/.test(t) ? { time: '夕方', order: 51 } : /お迎え/.test(t) ? { time: '夕方', order: 50 } : null; if (ch) { const { id, ...rest } = x; w('tpl', id, { ...rest, ...ch }); Object.assign(x, ch); } });
   persist(); setTimeout(flush, 0);
+}
+function migrate13(w, now) {
+  const set = (x, ch) => { const { id, ...rest } = x; const data = { ...rest, ...ch }; w('tpl', id, data); Object.assign(x, ch); };
+  const add = (title, data) => { if (S.tpl.some(x => x.title === title)) return; const id = newId() + Math.random().toString(36).slice(2, 5), d = { time: 'いつでも', who: '', days: [], steps: '', order: 80, title, ...data }; w('tpl', id, d); S.tpl.push({ ...d, id }); };
+  S.tpl.forEach(x => {
+    const t = x.title || '';
+    if (/掃除機|コロコロ/.test(t)) set(x, { title: '床掃除（コロコロまたは掃除機）', cat: '', days: ALL, time: 'いつでも', steps: '毎日' });
+    if (/布団を洗う|布団カバー/.test(t)) set(x, { title: 'ベッドカバーを外して洗う', cat: 'clean', days: [], steps: '週1回' });
+    if (/拭き掃除/.test(t)) set(x, { cat: 'clean', days: [], steps: '週1回' });
+  });
+  add('床掃除（コロコロまたは掃除機）', { days: ALL, steps: '毎日' });
+  add('トイレ掃除（朝）', { time: '朝', who: 'mama', days: ALL, steps: '1日2回。朝はママ' });
+  add('トイレ掃除（夜）', { time: '夜', who: 'papa', days: ALL, steps: '1日2回。夜はパパ' });
+  add('床の拭き掃除', { cat: 'clean', steps: '週1回' });
+  add('ベッドカバーを外して洗う', { cat: 'clean', steps: '週1回' });
+  add('玄関掃除', { cat: 'clean', steps: '週1回' });
+  add('鏡を拭く', { cat: 'clean', steps: '週1回' });
+  add('水回りの掃除（キッチン・洗面所・お風呂）', { cat: 'clean', steps: '週1回' });
+}
+function migrate12(w, now) {
+  const gone = id => { ST.docs[K('tpl', id)] = { x: 1, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, del: 1 }); S.tpl = S.tpl.filter(x => x.id !== id); };
+  const set = (x, ch) => { const { id, ...rest } = x; const data = { ...rest, ...ch }; w('tpl', id, data); Object.assign(x, ch); };
+  S.tpl.slice().forEach(x => {
+    const t = x.title || '';
+    if (/^① お風呂を沸かす/.test(t)) set(x, { title: '① お風呂を沸かす（先に帰ってきた人）', bath: '', who: '' });
+    else if (/^④ 子どもたちをあげる（(上|下)の子）/.test(t)) gone(x.id);
+    else if (/^⑥/.test(t)) set(x, { steps: '最後に上がるので、お風呂掃除も' });
+    else if (/^洗濯/.test(t)) set(x, { items: WASH, steps: '' });
+  });
+  if (!S.tpl.some(x => x.title === '④ 子どもたちをあげる（アウト）')) { const id = newId() + 'b4', data = { time: '夜', who: '', bath: 'F', days: ALL, title: '④ 子どもたちをあげる（アウト）', steps: '', items: OUT_ALL, order: 63 }; w('tpl', id, data); S.tpl.push({ ...data, id }); }
+  if (!S.tpl.some(x => /お風呂を沸かす/.test(x.title || ''))) { const id = newId() + 'b1', data = { time: '夜', who: '', days: ALL, title: '① お風呂を沸かす（先に帰ってきた人）', steps: '', order: 59 }; w('tpl', id, data); S.tpl.push({ ...data, id }); }
 }
 function migrate11(w, now) {
   const ids = S.tpl.filter(x => /30分休憩|お風呂(イン|アウト)/.test(x.title || '') || x.fixed).map(x => x.id);
@@ -359,6 +398,10 @@ function migrate6(w, now) {
 }
 const monOf = ds => { const d = parse(ds); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
 const bathFirst = ds => { const b = S.bath[ds]; if (b && b.first) return b.first; const wd = parse(ds).getDay(); return wd >= 1 && wd <= 5 ? 'papa' : ''; };
+/* 同じ時間帯の中の並び順（関係あるものを続けて並べる） */
+const RANK = [/カーテンを開ける/, /トイレ掃除/, /朝ごはんの準備/, /朝ごはんを食べさせる/, /^着替え/, /保育園の送り/, /昼ごはんの準備/, /昼ごはん|離乳食/, /保育園のお迎え/, /カーテンを閉める/, /夜ごはんの準備/, /夜ごはんを食べさせる/, /お風呂を沸かす/, /^[②③④⑤⑥]/, /夜ごはんの片付け/, /寝かしつけ/, /夜中/, /ゴミ/, /お弁当/, /洗濯/, /保育園の持ち物/, /床掃除|掃除機/];
+const rank = t => { const i = RANK.findIndex(r => r.test(t || '')); return i < 0 ? 99 : i; };
+const byRank = (a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || rank(a.title) - rank(b.title) || (a.order ?? 0) - (b.order ?? 0) || String(a.title).localeCompare(String(b.title), 'ja');
 const tomorrowOf = (n = 1) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
 /* ふたりとも選んだものは、話し合って「ふたりで」にしない限りパパにおまかせ */
 const claimWho = c => !c ? null : c.mama && c.papa ? (c.ok ? 'both' : 'papa') : c.mama ? 'mama' : c.papa ? 'papa' : null;
@@ -387,7 +430,7 @@ function tasksFor(ds) {
     return { key: 't:' + x.id, kind: 't', id: x.id, title: x.title, who: cw || x.who || '', ok: !!(S.claims[ds + '_' + x.id] || {}).ok || (!cw && x.who === 'both'), raw: x.bath ? null : S.claims[ds + '_' + x.id] || null, bath: x.bath || '', sug: x.sug || '', time: x.time || '朝', steps: x.steps || '', items, ist: (c && c.items) || {}, order: x.order ?? 0, done: !!c && c.done !== false, by: c && c.by };
   });
   const e = S.extra.filter(x => x.date === ds).map(x => ({ key: 'e:' + x.id, kind: 'e', id: x.id, title: x.title, who: x.who || '', sug: '', time: x.time || '夜', steps: x.steps || '', items: [], ist: {}, order: 999, done: !!x.done, by: x.by }));
-  return [...t, ...e].sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || a.order - b.order);
+  return [...t, ...e].sort(byRank);
 }
 const whoTag = w => { w = w in NAME ? w : ''; return `<span class="who ${w || 'none'}">${NAME[w]}</span>`; };
 const daysOf = x => x.cat === 'clean' ? '毎週ふたりで決める' : x.dom ? `毎月${x.dom}日` : daysText(x.days);
@@ -408,7 +451,7 @@ function renderToday() {
   document.querySelectorAll('#dayTab button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.d) === dayOff)));
   document.querySelectorAll('#filt button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filt)));
   $('filtWrap').hidden = planning;
-  $('rules').innerHTML = planning ? '' : `<details class="rules" open><summary>📌 ふたりの決めごと</summary><ul>${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ul></details>`;
+  $('rules').innerHTML = planning ? '' : `<div class="rules"><p class="rules-h">📌 ふたりの決めごと</p><p class="small">毎日、これだけは守ろうね</p><ol>${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>`;
   $('tHead').textContent = planning ? `明日の分担を決める　${md(parse(ds))}` : `今日のタスク　${md(parse(ds))}`;
   const undec = all.filter(t => !t.who).length;
   const mode = planning ? 'plan' : filt === 'all' || !me ? 'assign' : 'check';
@@ -450,6 +493,7 @@ function renderToday() {
     $('todayList').innerHTML = `<p class="todo-h">📝 まだのタスク（${todo.length}）</p>${todo.length ? bands(todo) : '<p class="alldone">🎉 全部できました！おつかれさま</p>'}${fin.length ? `<details class="donebox"><summary>✅ できたタスク（${fin.length}）　タップで見る</summary>${bands(fin)}<p class="small">まちがえた時は、もう一度✓を押すと「まだ」に戻ります。</p></details>` : ''}`;
   } else $('todayList').innerHTML = bands(l) || `<p class="note">${mode === 'check' ? 'まだ担当が入っていません。「全タスク」で名前を押すと、ここに入ります。' : 'やることはありません。'}</p>`;
   $('stopMsg').hidden = mode !== 'check';
+  $('weeklyBox').innerHTML = planning ? '' : weeklyBox();
   $('planBox').innerHTML = '';
   if (planning) {
     const by = w => all.filter(t => t.who === w).length;
@@ -460,9 +504,17 @@ function renderToday() {
   if (planning) $('planTop').innerHTML += compareBox(ds, all);
   if (all.some(t => t.bath) && (mode !== 'check' || !bathFirst(ds))) $('planTop').innerHTML += bathBox(ds);
 }
+function weeklyBox() {
+  const td = today(), mon = monOf(td), m = parse(mon), days = [...Array(7)].map((_, i) => { const d = new Date(m); d.setDate(m.getDate() + i); return d; });
+  const cl = S.tpl.filter(x => x.cat === 'clean').sort(byRank);
+  if (!cl.length) return '';
+  const doneIn = x => days.some(d => { const c = S.checks[ymd(d) + '_' + x.id]; return c && c.done !== false; });
+  const n = cl.filter(doneIn).length;
+  return `<div class="card weekly"><b>🧹 今週の掃除（週1回）　${n}/${cl.length} できた</b><p class="small">いつやるか、曜日を押して決めてね。押した日の「今日のタスク」に出てきます。</p>${cl.map(x => { const sel = (S.cplan[mon + '_' + x.id] || {}).dates || [], dn = doneIn(x); return `<div class="wk${dn ? ' ok' : ''}"><div class="tt">${dn ? '✅ ' : ''}${esc(nm(x.title))}</div><div class="dpick sm">${days.map(d => { const ds = ymd(d); return `<button type="button" data-cd="${esc(x.id)}|${mon}|${ds}" aria-pressed="${sel.includes(ds)}"${ds < td ? ' class="past"' : ''}>${WD[d.getDay()]}</button>`; }).join('')}</div></div>`; }).join('')}</div>`;
+}
 function bathBox(ds) {
   const f = bathFirst(ds), wd = parse(ds).getDay(), weekday = wd >= 1 && wd <= 5;
-  return `<div class="card bathbox"><b>🛁 ${ds === today() ? '今日' : '明日'}のお風呂、先に1人で入るのは？</b><p class="small">先に入った人は休憩のあと子どもたちをあげる（アウト）、あとの人は子どもたちと入って洗う（イン）→そのまま休憩、になります。${weekday ? '平日はパパが先（作業着の汚れを落とすため）。' : ''}</p><div class="claim">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-bath="${p}|${ds}" aria-pressed="${f === p}">${f === p ? '✓ ' : ''}${NAME[p]}が先</button>`).join('')}</div>${f ? '' : '<p class="ng small">まだ決まっていません</p>'}</div>`;
+  return `<div class="card bathbox"><b>🛁 ${ds === today() ? '今日' : '明日'}のお風呂、先に1人で入るのは？</b><p class="small">先に入った人は休憩のあと子どもたちをあげる（アウト）、あとの人は子どもたちと入って洗う（イン）→そのまま休憩、になります。${weekday ? '平日はパパが先（作業着の汚れを落とすため）。' : '土日はお風呂を沸かすのを忘れやすいので、スマホの時計で夕方にアラームをかけておくと安心です。'}</p><p class="small">※平日でも、ママがどうしても早く1人で入りたい時は「ママが先」を押してください。</p><div class="claim">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-bath="${p}|${ds}" aria-pressed="${f === p}">${f === p ? '✓ ' : ''}${NAME[p]}が先</button>`).join('')}</div>${f ? '' : '<p class="ng small">まだ決まっていません</p>'}</div>`;
 }
 function compareBox(ds, all) {
   const pk = S.picks[ds] || {}, st = p => pk[p] ? '<span class="ok">選び終わった ✓</span>' : '<span class="ng">まだ選んでいます</span>';
@@ -569,14 +621,14 @@ function renderWeek() {
       return `<details class="day mday${ds === td ? ' today' : ''}"${ds === td ? ' open' : ''}><summary><span>${md(d)}</span><span class="small">ママ${by('mama')}・パパ${by('papa')}・ふたり${by('both')}${by('') ? `・未定${by('')}` : ''}</span></summary><div class="cols">${col('mama')}${col('papa')}${col('both')}${l.some(t => !t.who) ? col('') : ''}</div></details>`;
     }).join('');
   } else {
-    const sorted = [...S.tpl].sort((a, b) => (a.cat === 'clean') - (b.cat === 'clean') || TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || (a.order ?? 0) - (b.order ?? 0));
+    const sorted = [...S.tpl].sort((a, b) => (a.cat === 'clean') - (b.cat === 'clean') || byRank(a, b));
     $('weekList').innerHTML = sorted.length ? `<div class="scroll"><table class="stack"><thead><tr><th>やること</th><th>担当</th><th>いつ</th><th>曜日</th><th>ここまでやったら完了</th></tr></thead><tbody>${sorted.map(x => `<tr><td data-l="やること"><b>${esc(nm(x.title))}</b></td><td data-l="担当">${whoTag(x.who)}</td><td data-l="いつ">${esc(tLabel(x.time))}</td><td data-l="曜日">${esc(daysOf(x))}</td><td data-l="完了の基準">${esc(nm(x.steps))}${Array.isArray(x.items) && x.items.length ? `<br>${esc(x.items.map(nm).join('・'))}` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">担当表はまだ空です。</p>';
   }
   const ready = !connected() || ST.last > 0;
   $('presetBox').innerHTML = !ready ? '' : !S.tpl.length
     ? `<div class="card"><b>おすすめの担当表を入れますか？</b><p class="small">これまでの話し合いをもとにした、たたき台です。入れたあとで自由に直せます。</p><button class="btn" id="preset" type="button">おすすめを入れる</button></div>`
     : `<details><summary>新しいおすすめの担当表に入れ替える</summary><div class="card"><p class="small">今の担当表を全部消して、最新のおすすめに入れ替えます。今日までのチェックは残ります。</p><button class="btn ghost" id="presetRe" type="button">${arm === 'preset' ? '本当に入れ替える' : '入れ替える'}</button></div></details>`;
-  const sorted = [...S.tpl].sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || (a.order ?? 0) - (b.order ?? 0));
+  const sorted = [...S.tpl].sort(byRank);
   $('tplList').innerHTML = sorted.length ? sorted.map(x => `<div class="tpl"><div class="grow"><div class="tt">${whoTag(x.who)}${esc(nm(x.title))}</div><div class="st">${esc(tLabel(x.time))}・${esc(daysOf(x))}${x.steps ? '・' + esc(nm(x.steps)) : ''}</div></div><button class="sm" type="button" data-edit="${esc(x.id)}">直す</button><button class="sm warn" type="button" data-del="${esc(x.id)}">${arm === x.id ? '本当に消す' : '消す'}</button></div>`).join('') : '<p class="small">担当表はまだ空です。</p>';
 }
 function addPreset() {
@@ -586,7 +638,7 @@ function addPreset() {
     ST.docs[K('tpl', id)] = { d: data, u: Date.now(), p: 1 }; ST.out.push({ col: 'tpl', id, data });
   });
   PRESET.forEach(([time, who, days, title, steps, items, dom, cat], i) => {
-    const id = newId() + i, data = { time, who: '', sug: who, days, title, steps, order: i };
+    const id = newId() + i, data = { time, who: /^トイレ掃除/.test(title) ? who : '', sug: who, days, title, steps, order: i };
     if (items) data.items = items;
     if (dom) data.dom = dom;
     if (cat) data.cat = cat;
@@ -764,7 +816,8 @@ $('planTop').addEventListener('click', e => {
   if (e.target.closest('#planUndo')) del('plan', ds);
 });
 $('todayList').addEventListener('click', e => { const ex = e.target.closest('[data-exp]'); if (ex) { const k = ex.dataset.exp; if (openRows.has(k)) openRows.delete(k); else openRows.add(k); renderToday(); return; } if (e.target.closest('[data-hidelist]')) { put('settings', 'list', { hidePapa: true }); return; } const c = e.target.closest('[data-c]'); if (c) { const [k, p, d] = c.dataset.c.split('|'); claim(k, p, d); return; } const it = e.target.closest('[data-i]'); if (it) { const [id, i] = it.dataset.i.split('|'); toggleItem(id, Number(i)); return; } const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
-$('weekList').addEventListener('click', e => { const b = e.target.closest('[data-cd]'); if (!b) return; const [id, mon, ds] = b.dataset.cd.split('|'); const cid = mon + '_' + id, cur = ((S.cplan[cid] || {}).dates || []).slice(); const i = cur.indexOf(ds); if (i >= 0) cur.splice(i, 1); else cur.push(ds); cur.sort(); put('cplan', cid, { dates: cur, at: Date.now() }); });
+const onCd = e => { const b = e.target.closest('[data-cd]'); if (!b) return; const [id, mon, ds] = b.dataset.cd.split('|'); const cid = mon + '_' + id, cur = ((S.cplan[cid] || {}).dates || []).slice(); const i = cur.indexOf(ds); if (i >= 0) cur.splice(i, 1); else cur.push(ds); cur.sort(); put('cplan', cid, { dates: cur, at: Date.now() }); };
+$('weekList').addEventListener('click', onCd); $('weeklyBox').addEventListener('click', onCd);
 $('wMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; wMode = b.dataset.m; renderWeek(); });
 $('listShow').addEventListener('click', () => put('settings', 'list', { hidePapa: false }));
 $('kSave').addEventListener('click', () => { put('settings', 'kids', { older: $('kOlder').value.trim(), younger: $('kYounger').value.trim() }); $('kStatus').textContent = '保存しました。'; });
@@ -813,6 +866,7 @@ $('brkBox').addEventListener('click', e => {
 RF.forEach(id => $(id).addEventListener('input', updLine));
 $('rToday').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
 $('rTasks').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c) { const [k, p, d] = c.dataset.c.split('|'); claim(k, p, d); return; } if (e.target.closest('[data-goplan2]')) { dayOff = 1; } });
+$('planChips').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (!b) return; const t = $('rPlan'); t.value = (t.value ? t.value.replace(/\s*$/, '') + '\n' : '') + b.dataset.plan; t.focus(); updLine(); });
 $('askChips').addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (!b) return; const t = $('rAsk'); t.value = (t.value ? t.value.replace(/\s*$/, '') + '\n' : '') + b.dataset.ask; t.focus(); t.setSelectionRange(t.value.length, t.value.length); updLine(); });
 $('rLine').addEventListener('click', e => {
   const r = reportData();
