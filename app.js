@@ -86,7 +86,7 @@ const PRESET = [
   ['いつでも', 'both', ALL, '玄関掃除', '毎日'],
   ['朝', 'mama', ALL, 'トイレ掃除（朝）', '1日2回。朝はママ'],
   ['夜', 'papa', ALL, 'トイレ掃除（夜）', '1日2回。夜はパパ'],
-  ['いつでも', 'both', [], '床の拭き掃除', '週1回', null, 0, 'clean'],
+  ['いつでも', 'both', [], '部屋の床拭き掃除', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], 'ベッドカバーを外して洗う', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '鏡を拭く', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '水回りの掃除（キッチン・洗面所・お風呂）', '週1回', null, 0, 'clean'],
@@ -249,14 +249,31 @@ function refresh() {
   migrate();
 }
 /* 最初の担当（ママ・パパ）を外して「未定」にする（1回だけ） */
+/* 同じタスクが2つ以上ある時は1つにする（2台のスマホで同時に足された時など）。どのスマホでも同じものを残すよう、idの小さいほうを残す */
+const RENAME = [[/掃除機|コロコロ/, '床掃除（コロコロまたは掃除機）'], [/^(床の)?拭き掃除$|^床の拭き掃除|^部屋の床拭き/, '部屋の床拭き掃除'], [/布団カバー|ベッドカバー/, 'ベッドカバーを外して洗う'], [/^鏡/, '鏡を拭く'], [/^水回り/, '水回りの掃除（キッチン・洗面所・お風呂）'], [/換気扇/, 'キッチン上の換気扇（油のベタベタ）'], [/窓拭き/, '窓拭き（全部の窓）'], [/^洗濯（自分の作業着）/, '洗濯（自分の作業着）']];
+function dedupe() {
+  if (!S.tpl.length) return;
+  const now = Date.now(); let changed = false;
+  S.tpl.forEach(x => {
+    const r = RENAME.find(([re]) => re.test(x.title || ''));
+    if (/^(床掃除|玄関掃除)/.test(r ? r[1] : x.title || '') && (x.cat === 'clean' || (x.days || []).length !== 7)) { const { id, ...rest } = x; const ch = { title: r ? r[1] : x.title, cat: '', days: ALL, time: 'いつでも', steps: '毎日' }; Object.assign(x, ch); ST.docs[K('tpl', id)] = { d: { ...rest, ...ch }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest, ...ch } }); changed = true; return; }
+    if (r && x.title !== r[1]) { const { id, ...rest } = x; x.title = r[1]; ST.docs[K('tpl', id)] = { d: { ...rest, title: r[1] }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest, title: r[1] } }); changed = true; }
+  });
+  const seen = {}, gone = [];
+  [...S.tpl].sort((a, b) => String(a.id).localeCompare(String(b.id))).forEach(x => { const k = (x.title || '').trim(); if (!k) return; if (seen[k]) gone.push(x.id); else seen[k] = 1; });
+  gone.forEach(id => { ST.docs[K('tpl', id)] = { x: 1, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, del: 1 }); });
+  if (gone.length) S.tpl = S.tpl.filter(x => !gone.includes(x.id));
+  if (changed || gone.length) { persist(); setTimeout(flush, 0); }
+}
 function migrate() {
   if (connected() && !(ST.last > 0)) return;
+  dedupe();
   const m = getDoc('settings', 'migr'), v = (m && m.v) || 0;
   if (v >= 15) return;
   const now = Date.now(), w = (col, id, data) => { ST.docs[K(col, id)] = { d: data, u: now, p: 1 }; ST.out.push({ col, id, data }); };
   w('settings', 'migr', { v: 15, at: now });
   if (!S.tpl.length) { persist(); setTimeout(flush, 0); return; }
-  const CLEAN = /掃除機|拭き掃除|布団を洗う|窓拭き/;
+  const CLEAN = /拭き掃除|布団を洗う|窓拭き/;
   S.tpl.forEach(x => {
     const { id, ...rest } = x; let data = null;
     if (v < 2 && x.who) data = { ...rest, sug: x.sug || x.who, who: '' };
@@ -311,7 +328,7 @@ function migrate13(w, now) {
   add('床掃除（コロコロまたは掃除機）', { days: ALL, steps: '毎日' });
   add('トイレ掃除（朝）', { time: '朝', who: 'mama', days: ALL, steps: '1日2回。朝はママ' });
   add('トイレ掃除（夜）', { time: '夜', who: 'papa', days: ALL, steps: '1日2回。夜はパパ' });
-  add('床の拭き掃除', { cat: 'clean', steps: '週1回' });
+  add('部屋の床拭き掃除', { cat: 'clean', steps: '週1回' });
   add('ベッドカバーを外して洗う', { cat: 'clean', steps: '週1回' });
   add('玄関掃除', { cat: 'clean', steps: '週1回' });
   add('鏡を拭く', { cat: 'clean', steps: '週1回' });
@@ -668,7 +685,7 @@ const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math
 function renderBreak() {
   const b = S.brk, r = remain();
   if (r === null) {
-    $('brkBox').innerHTML = `<div class="card"><label for="bMins">休憩する時間</label><select id="bMins"><option value="15">15分</option><option value="30" selected>30分</option><option value="45">45分</option><option value="60">60分</option></select><div class="btns"><button class="btn big" id="bStart" type="button">一回時間置こう</button></div><p class="small">押すと、相手のアプリにも「休憩中」と出ます（15秒くらいかかります）。画面は開いたままにしておくと、終わった時に音が鳴ります。</p></div>`;
+    $('brkBox').innerHTML = `<div class="card"><label for="bMins">休憩する時間</label><select id="bMins"><option value="15">15分</option><option value="30" selected>30分</option></select><div class="btns"><button class="btn big bstart" id="bStart" type="button">▶ スタート</button></div><p class="small">押すと、相手のアプリにも「休憩中」と出ます（15秒くらいかかります）。画面は開いたままにしておくと、終わった時に音が鳴ります。</p></div>`;
     return;
   }
   const mine = b.by === me, X = NAME[b.by] || '', Y = NAME[b.by === 'mama' ? 'papa' : 'mama'];
