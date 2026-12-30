@@ -3,7 +3,7 @@
 
 /* ▼ スプレッドシートの「ウェブアプリのURL」。デプロイしたら、ここに入れておくと、
      設定でURLを入れなくても、あいことばだけでつながります。 */
-const SHEET_URL = '';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwc9upt5pT_4RwSqCNX8Bl39ualvRuvbZbeMjAOBzjBkViAx1kq8ovOtftnkn3wyv8-/exec';
 
 (() => {
 const $ = id => document.getElementById(id);
