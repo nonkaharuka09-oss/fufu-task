@@ -162,3 +162,13 @@ label.inl input{width:20px;height:20px}
 .task.compact.wrap{align-items:flex-start}
 .linkbtn{border:0;background:none;color:var(--acc);text-decoration:underline;font-size:13px;padding:6px 0 0;cursor:pointer}
 .rsum{font-size:20px;font-weight:700;margin:4px 0}.rsum.all{color:var(--acc)}
+.more{font-size:11px;color:var(--mute);margin-left:6px}
+.tt[data-exp]{cursor:pointer}
+.prog{margin:8px 0}.prog div{padding:6px 10px}.prog b{font-size:20px}
+ul.tasks.tight{gap:3px}
+.task.compact{padding:4px 8px;gap:8px;border-radius:10px}
+.task.compact .chk{width:32px;height:32px;font-size:16px;border-radius:8px}
+.task.compact .tt{font-size:14px}
+.task.compact .who{font-size:11px;padding:0 7px}
+.task.compact .cl{min-height:32px;padding:0 10px;font-size:13px}
+.band{margin:12px 0 4px}

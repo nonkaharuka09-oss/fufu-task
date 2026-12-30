@@ -204,6 +204,7 @@ const errText = e => (e && e.name === 'AbortError') ? '時間がかかりすぎ�
 /* ================= 画面 ================= */
 let me = ls.get('fufu-me');
 const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, listHide: false };
+const openRows = new Set();
 let weekOff = 0, monthOff = 0, wMode = 'week', dayOff = 0, filt = ls.get('fufu-me') ? 'mine' : 'all', editId = null, arm = null, audio = null, chimedFor = null;
 const today = () => ymd(new Date());
 const other = () => me === 'mama' ? 'papa' : 'mama';
@@ -301,7 +302,7 @@ function renderToday() {
     $('todayList').innerHTML = `<div class="card"><b>まだ担当表がありません。</b><p class="small">「担当表」のタブで、おすすめの担当表を入れるか、自分たちで作ってください。</p><a class="btn" href="#week">担当表をつくる</a></div>`;
     $('planBox').innerHTML = ''; return;
   }
-  const compact = filt === 'all' || planning;
+  const compact = true;
   const row = t => {
     const showClaim = planning || !t.who;
     const chk = planning ? '' : `<button class="chk" type="button" data-k="${esc(t.key)}" aria-pressed="${t.done}" aria-label="${esc(nm(t.title))}を${t.done ? '未完了に戻す' : '完了にする'}">✓</button>`;
@@ -309,7 +310,7 @@ function renderToday() {
     const hint = planning && !t.who && t.sug ? `<div class="st">おすすめ：${esc(NAME[t.sug] || '')}</div>` : '';
     const itemsHtml = t.items.length ? `<div class="items">${t.items.map((it, i) => `<button type="button" class="it" data-i="${esc(t.id)}|${i}" aria-pressed="${!!t.ist[i] || t.done}">${esc(nm(it))}</button>`).join('')}</div>${me === 'papa' ? '<button type="button" class="linkbtn" data-hidelist="1">慣れたので、リストをしまう</button>' : ''}` : '';
     const papaList = !planning && t.items.length && me === 'papa' && !S.listHide;
-    if (compact) return `<li class="task compact${t.done ? ' done' : ''}${papaList ? ' wrap' : ''}">${chk}<div class="grow"><div class="tt">${tag}${esc(nm(t.title))}</div>${hint}${papaList ? itemsHtml : (!planning && t.items.length ? `<div class="st">持ち物${t.items.length}点（左の✓でまとめてチェック）</div>` : '')}</div>${showClaim ? claimBtns(t, ds) : ''}</li>`;
+    if (compact) return `<li class="task compact${t.done ? ' done' : ''}${papaList ? ' wrap' : ''}">${chk}<div class="grow"><div class="tt"${t.steps ? ` data-exp="${esc(t.key)}" role="button" tabindex="0"` : ''}>${tag}${esc(nm(t.title))}${t.steps ? `<span class="more">${openRows.has(t.key) ? '▲' : '▼'}</span>` : ''}</div>${hint}${papaList ? itemsHtml : (!planning && t.items.length ? `<div class="st">持ち物${t.items.length}点（左の✓でまとめてチェック）</div>` : '')}${t.steps && openRows.has(t.key) ? `<div class="st">${esc(nm(t.steps))}</div>` : ''}</div>${showClaim ? claimBtns(t, ds) : ''}</li>`;
     return `<li class="task${t.done ? ' done' : ''}">${chk}<div class="grow"><div class="tt">${tag}${esc(nm(t.title))}</div>${t.steps ? `<div class="st">${esc(nm(t.steps))}</div>` : ''}${t.items.length ? (me === 'mama' || !S.listHide ? `${me === 'mama' ? '<div class="st">左の✓でまとめてチェックできます</div>' : ''}${itemsHtml}` : `<div class="st">持ち物${t.items.length}点（左の✓でまとめてチェック）</div>`) : ''}${t.done && t.by ? `<div class="st">${esc(NAME[t.by] || '')}がチェック</div>` : ''}${showClaim ? claimBtns(t, ds) : ''}</div></li>`;
   };
   $('todayList').innerHTML = TIMES.map(tm => {
@@ -573,7 +574,7 @@ $('planBox').addEventListener('click', e => {
   if (e.target.closest('#planFix')) put('plan', ds, { fixed: true, by: me || '', at: Date.now() });
   if (e.target.closest('#planUndo')) del('plan', ds);
 });
-$('todayList').addEventListener('click', e => { if (e.target.closest('[data-hidelist]')) { put('settings', 'list', { hidePapa: true }); return; } const c = e.target.closest('[data-c]'); if (c) { const [k, p, d] = c.dataset.c.split('|'); claim(k, p, d); return; } const it = e.target.closest('[data-i]'); if (it) { const [id, i] = it.dataset.i.split('|'); toggleItem(id, Number(i)); return; } const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
+$('todayList').addEventListener('click', e => { const ex = e.target.closest('[data-exp]'); if (ex) { const k = ex.dataset.exp; if (openRows.has(k)) openRows.delete(k); else openRows.add(k); renderToday(); return; } if (e.target.closest('[data-hidelist]')) { put('settings', 'list', { hidePapa: true }); return; } const c = e.target.closest('[data-c]'); if (c) { const [k, p, d] = c.dataset.c.split('|'); claim(k, p, d); return; } const it = e.target.closest('[data-i]'); if (it) { const [id, i] = it.dataset.i.split('|'); toggleItem(id, Number(i)); return; } const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
 $('weekList').addEventListener('click', e => { const b = e.target.closest('[data-cd]'); if (!b) return; const [id, mon, ds] = b.dataset.cd.split('|'); const cid = mon + '_' + id, cur = ((S.cplan[cid] || {}).dates || []).slice(); const i = cur.indexOf(ds); if (i >= 0) cur.splice(i, 1); else cur.push(ds); cur.sort(); put('cplan', cid, { dates: cur, at: Date.now() }); });
 $('wMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; wMode = b.dataset.m; renderWeek(); });
 $('listShow').addEventListener('click', () => put('settings', 'list', { hidePapa: false }));
