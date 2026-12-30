@@ -214,3 +214,4 @@ ul.tasks.tight{gap:3px}
 .offbox{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin:10px 0;border-radius:14px;background:var(--soft);border:2px solid var(--line);font-weight:700}
 .offbox.on{border-color:var(--sun);background:#fff6d6}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.claim.cw{margin:4px 0}
