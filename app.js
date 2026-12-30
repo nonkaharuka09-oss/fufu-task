@@ -29,7 +29,8 @@ const WORDS = [
   '夫婦において自分がどれだけ苦労しているかを競い始めると、相手が楽をすることが許せなくなる。本来、愛する人が楽になることは、自分にとっても喜ばしいはずだということを思い出そう。',
   '夫婦生活において、どれだけ愛されたかを気にするよりも、どれだけ愛することができたかを気にしよう。人生の最後に誇りたいのは、相手の生き方ではなく自分の生き方だよ。',
   '家の中に笑顔という名の太陽を置こう。太陽が花を咲かせるように、笑顔は家族の心に幸せを咲かせる。誰かが家庭を明るくしてくれるのを待たず、自分がその太陽になればいい。',
-  '攻撃は最大の防御。パートナーの攻撃は自己防衛である。相手の言葉に傷つかない強さよりも、相手が傷ついていることに気づける繊細さを身につけること。'
+  '攻撃は最大の防御。パートナーの攻撃は自己防衛である。相手の言葉に傷つかない強さよりも、相手が傷ついていることに気づける繊細さを身につけること。',
+  '妻は、夫のお母さんではありません。夫も、そこにいて当たり前の空気ではありません。ふたりは、人生を一緒に歩くと決めた、たったひとりの大切な人。相手が笑っていると、自分も幸せになれる。だから今日も、いちばん近くにいる人を、いちばん大切にしよう。'
 ];
 
 /* ---------- おすすめの担当表（「1週間」で入れられます） ---------- */
@@ -37,31 +38,38 @@ const W5 = [1, 2, 3, 4, 5], ALL = [0, 1, 2, 3, 4, 5, 6], WE = [0, 6], NB = [0, 1
 /* 上の子・下の子は、設定で入れた名前で表示されます */
 const BAG = ['おしめ 5枚', 'よだれかけ 2枚', '口拭き 2枚', '肌着 1枚', '上下の洋服 1枚ずつ'];
 const BAGY = [...BAG, 'ミルク180 を2本', '紙の記入・ミルクのサイン'];
+const OUT_O = ['体を拭く', '保湿', '着替え', '布団代わりの上着 1枚', '脱いだ服を洗濯機へ'];
+const OUT_Y = ['体を拭く', '保湿', '着替え', '布団代わりの上着 2枚（冬は確実に）', '脱いだ服を洗濯機へ'];
+const BAGALL = [...BAG.map(i => '上の子 ' + i), ...BAGY.map(i => '下の子 ' + i)];
+const NURSERY = [...BAGALL, '連絡帳を書く'];
 const PRESET = [
   ['いつでも', 'papa', ALL, 'ゴミ出し', 'ゴミが溜まったら玄関に置く→その日のうちに出す'],
   ['いつでも', 'papa', W5, '自分のお弁当・朝ごはん', ''],
-  ['朝', 'mama', ALL, '朝ごはん（上の子）', '準備→食べさせるまで'],
-  ['朝', 'mama', W5, '朝ごはん（下の子）', '準備→食べさせるまで'],
-  ['朝', 'papa', WE, '朝ごはん（下の子）', '準備→食べさせるまで'],
-  ['朝', 'mama', W5, '着替え（上の子）', ''],
-  ['朝', 'mama', W5, '着替え（下の子）', ''],
+  ['朝', 'mama', ALL, 'カーテンを開ける', ''],
+  ['朝', 'mama', ALL, '朝ごはんの準備', ''],
+  ['朝', 'mama', ALL, '朝ごはんを食べさせる（上の子）', ''],
+  ['朝', 'mama', ALL, '朝ごはんを食べさせる（下の子）', ''],
+  ['朝', 'mama', ALL, '着替え（上の子）', ''],
+  ['朝', 'mama', ALL, '着替え（下の子）', ''],
+  ['昼', 'mama', WE, '昼ごはんの準備（休みの日）', ''],
+  ['昼', 'mama', WE, '昼ごはんを食べさせる（上の子）', ''],
+  ['昼', 'mama', WE, '離乳食・昼ごはんを食べさせる（下の子）', ''],
   ['朝', 'mama', W5, '保育園の送り', ''],
   ['夕方', 'mama', W5, '保育園のお迎え', '週2回はパパにお願い中。曜日が決まったら直してね'],
-  ['夕方', 'papa', W5, '30分休憩（パパ）', '何時にするかは、下の「30分休憩、何時にする？」に入れてね'],
-  ['夕方', 'mama', W5, '夜ごはんの準備', ''],
-  ['夕方', 'papa', WE, '夜ごはんの準備', ''],
-  ['夜', 'mama', ALL, '夜ごはん（上の子）', '食べさせるまで'],
-  ['夜', 'mama', W5, '夜ごはん（下の子）', '食べさせるまで'],
-  ['夜', 'papa', WE, '夜ごはん（下の子）', '食べさせるまで'],
-  ['夜', 'mama', ALL, '30分休憩（ママ）', '何時にするかは、下の「30分休憩、何時にする？」に入れてね'],
-  ['夜', 'papa', ALL, 'お風呂（上の子）', '入れる→拭く→保湿→着替え→布団代わりの上着を1枚着せる→脱いだ服を洗濯機へ'],
-  ['夜', 'papa', ALL, 'お風呂（下の子）', '入れる→拭く→保湿→着替え→布団代わりの上着を2枚、確実に着せる→脱いだ服を洗濯機へ'],
+  ['夕方', 'papa', W5, '30分休憩（パパ）', ''],
+  ['夕方', 'mama', ALL, '30分休憩（ママ）', ''],
+  ['夜', 'mama', ALL, 'カーテンを閉める', ''],
+  ['夜', 'mama', ALL, '夜ごはんの準備', ''],
+  ['夜', 'mama', ALL, '夜ごはんを食べさせる（上の子）', ''],
+  ['夜', 'mama', ALL, '夜ごはんを食べさせる（下の子）', ''],
+  ['夜', 'papa', ALL, 'お風呂イン（上の子）', '服を脱がせる→お風呂に入れる→洗う'],
+  ['夜', 'papa', ALL, 'お風呂アウト（上の子）', '', OUT_O],
+  ['夜', 'papa', ALL, 'お風呂イン（下の子）', '服を脱がせる→お風呂に入れる→洗う'],
+  ['夜', 'papa', ALL, 'お風呂アウト（下の子）', '', OUT_Y],
   ['夜', 'papa', ALL, '夜ごはんの片付け・食器洗い', ''],
   ['いつでも', 'papa', ALL, '洗濯（自分の作業着）', '回す→干す→たたむ→しまう'],
   ['いつでも', 'papa', ALL, '洗濯（子どもたちの服）', '回す→干す→たたむ→しまう'],
-  ['夜', 'papa', NB, '保育園の準備（上の子）', '夜にできれば。朝の出発までならOK', BAG],
-  ['夜', 'papa', NB, '保育園の準備（下の子）', '夜にできれば。朝の出発までならOK', BAGY],
-  ['夜', 'mama', NB, '保育園の連絡帳', ''],
+  ['いつでも', 'papa', NB, '保育園の持ち物・連絡帳の準備', '朝の出発までに', NURSERY],
   ['夜', 'mama', [0, 1, 3, 5], '寝かしつけ', ''],
   ['夜', 'papa', [2, 4, 6], '寝かしつけ', ''],
   ['夜中', 'mama', NB, '夜中のミルク・オムツ', '次の日が現場仕事の夜はママ'],
@@ -202,7 +210,7 @@ const errText = e => (e && e.name === 'AbortError') ? '時間がかかりすぎ�
 
 /* ================= 画面 ================= */
 let me = ls.get('fufu-me');
-const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, listHide: false };
+const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, picks: {}, listHide: false };
 const openRows = new Set();
 let weekOff = 0, monthOff = 0, wMode = 'week', dayOff = 0, filt = ls.get('fufu-me') ? 'mine' : 'all', editId = null, arm = null, audio = null, chimedFor = null;
 const today = () => ymd(new Date());
@@ -222,6 +230,7 @@ function refresh() {
   S.claims = {}; list('claims').forEach(c => { S.claims[c.id] = c; });
   S.plans = {}; list('plan').forEach(c => { S.plans[c.id] = c; });
   S.listHide = !!(getDoc('settings', 'list') || {}).hidePapa;
+  S.picks = {}; list('picks').forEach(c => { S.picks[c.id] = c; });
   S.bplan = {}; list('bplan').forEach(c => { S.bplan[c.id] = c; });
   S.cplan = {}; list('cplan').forEach(c => { S.cplan[c.id] = c; });
   migrate();
@@ -230,9 +239,10 @@ function refresh() {
 function migrate() {
   if (connected() && !(ST.last > 0)) return;
   const m = getDoc('settings', 'migr'), v = (m && m.v) || 0;
-  if (v >= 5) return;
+  if (v >= 9) return;
   const now = Date.now(), w = (col, id, data) => { ST.docs[K(col, id)] = { d: data, u: now, p: 1 }; ST.out.push({ col, id, data }); };
-  w('settings', 'migr', { v: 5, at: now });
+  w('settings', 'migr', { v: 9, at: now });
+  if (!S.tpl.length) { persist(); setTimeout(flush, 0); return; }
   const CLEAN = /掃除機|拭き掃除|布団を洗う|窓拭き/;
   S.tpl.forEach(x => {
     const { id, ...rest } = x; let data = null;
@@ -251,12 +261,70 @@ function migrate() {
         const its = /雷|ライ|下の子/.test(t0) ? BAGY : /龍|リュウ|上の子/.test(t0) ? BAG : [...BAG.map(i => '上の子 ' + i), ...BAGY.map(i => '下の子 ' + i)];
         data = { ...(data || rest), items: its };
       }
-      if (/30分休憩/.test(t0)) data = { ...(data || rest), steps: '何時にするかは、下の「30分休憩、何時にする？」に入れてね' };
+      if (/30分休憩/.test(t0)) data = { ...(data || rest), steps: '' };
     }
     if (data) { w('tpl', id, data); Object.assign(x, data); if (!('dom' in data)) delete x.dom; }
   });
   S.tpl = S.tpl.filter(x => !x._gone);
+  if (v < 6) migrate6(w, now);
+  if (v < 7) migrate7(w, now);
+  if (v < 8) migrate8(w, now);
+  if (v < 9) S.tpl.forEach(x => { const t = x.title || '', ch = /夜ごはんの準備|カーテンを閉める/.test(t) ? { time: '夜' } : /30分休憩/.test(t) ? { time: '夕方', order: 51 } : /お迎え/.test(t) ? { time: '夕方', order: 50 } : null; if (ch) { const { id, ...rest } = x; w('tpl', id, { ...rest, ...ch }); Object.assign(x, ch); } });
   persist(); setTimeout(flush, 0);
+}
+function migrate8(w, now) {
+  const gone = id => { ST.docs[K('tpl', id)] = { x: 1, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, del: 1 }); S.tpl = S.tpl.filter(x => x.id !== id); };
+  const add = (time, title, order, extra) => { if (S.tpl.some(x => x.title === title)) return; const id = newId() + Math.random().toString(36).slice(2, 5), data = { time, who: '', days: ALL, title, steps: '', order, ...(extra || {}) }; w('tpl', id, data); S.tpl.push({ ...data, id }); };
+  const nur = S.tpl.filter(x => /保育園の(準備|連絡帳|持ち物)/.test(x.title || ''));
+  if (nur.length) {
+    const keep = nur.find(x => Array.isArray(x.items) && x.items.length) || nur[0];
+    nur.filter(x => x !== keep).forEach(x => gone(x.id));
+    const { id, ...rest } = keep, data = { ...rest, title: '保育園の持ち物・連絡帳の準備', time: 'いつでも', steps: '朝の出発までに', items: NURSERY };
+    w('tpl', id, data); Object.assign(keep, data);
+  } else add('いつでも', '保育園の持ち物・連絡帳の準備', 30, { days: NB, steps: '朝の出発までに', items: NURSERY });
+  if (!S.tpl.some(x => /洗濯.*作業着/.test(x.title || ''))) add('いつでも', '洗濯（自分の作業着）', 40, { steps: '回す→干す→たたむ→しまう' });
+  if (!S.tpl.some(x => /洗濯.*子ども|^洗濯$/.test(x.title || ''))) add('いつでも', '洗濯（子どもたちの服）', 41, { steps: '回す→干す→たたむ→しまう' });
+  S.tpl.filter(x => /30分休憩/.test(x.title || '') && /何時にするかは/.test(x.steps || '')).forEach(x => { const { id, ...rest } = x; w('tpl', id, { ...rest, steps: '' }); x.steps = ''; });
+  add('朝', 'カーテンを開ける', 0);
+  add('夜', 'カーテンを閉める', 10);
+}
+function migrate7(w, now) {
+  const ids = S.tpl.filter(x => /お風呂/.test(x.title || '') && !/掃除|イン|アウト/.test(x.title || '')).map(x => x.id);
+  ids.forEach(id => { ST.docs[K('tpl', id)] = { x: 1, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, del: 1 }); });
+  S.tpl = S.tpl.filter(x => !ids.includes(x.id));
+  [['お風呂イン（上の子）', '服を脱がせる→お風呂に入れる→洗う', null, 20], ['お風呂アウト（上の子）', '', OUT_O, 21], ['お風呂イン（下の子）', '服を脱がせる→お風呂に入れる→洗う', null, 22], ['お風呂アウト（下の子）', '', OUT_Y, 23]].forEach(([title, steps, items, order]) => {
+    if (S.tpl.some(x => x.title === title)) return;
+    const id = newId() + Math.random().toString(36).slice(2, 5), data = { time: '夜', who: '', days: ALL, title, steps, order };
+    if (items) data.items = items;
+    w('tpl', id, data); S.tpl.push({ ...data, id });
+  });
+}
+function migrate6(w, now) {
+  const gone = id => { ST.docs[K('tpl', id)] = { x: 1, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, del: 1 }); };
+  const set = (x, ch) => { const { id, ...rest } = x; const data = { ...rest, ...ch }; w('tpl', id, data); Object.assign(x, ch); };
+  const has = t => S.tpl.some(x => !x._gone && x.title === t);
+  const add = (time, days, title, order, extra) => { if (has(title)) return; const id = newId() + Math.random().toString(36).slice(2, 5), data = { time, who: '', days, title, steps: '', order, ...(extra || {}) }; w('tpl', id, data); S.tpl.push({ ...data, id }); };
+  S.tpl.forEach(x => {
+    const t = x.title || '';
+    if (/^(朝|夜)ごはん(?!の片付け)/.test(t) && !/^(朝ごはんの準備|夜ごはんの準備|朝ごはんを食べさせる|夜ごはんを食べさせる)/.test(t)) { gone(x.id); x._gone = 1; return; }
+    if (/^朝ごはんの準備（/.test(t)) { gone(x.id); x._gone = 1; return; }
+    if (/離乳食（夜）/.test(t)) { gone(x.id); x._gone = 1; return; }
+    if (/離乳食（昼）|昼ごはん/.test(t)) set(x, { days: WE });
+    if (/着替え・保育園の準備/.test(t)) set(x, { title: '保育園の準備', items: BAGALL, steps: '夜にできれば。朝の出発までならOK' });
+  });
+  S.tpl = S.tpl.filter(x => !x._gone);
+  if (has('保育園の準備')) S.tpl.filter(x => x.title === '保育園の持ち物・連絡帳の準備').forEach(x => set(x, { title: '保育園の連絡帳', items: [] }));
+  add('朝', ALL, '朝ごはんの準備', 1);
+  add('朝', ALL, '朝ごはんを食べさせる（上の子）', 2);
+  add('朝', ALL, '朝ごはんを食べさせる（下の子）', 3);
+  if (!S.tpl.some(x => /着替え（上の子）|着替え（龍/.test(x.title || ''))) add('朝', ALL, '着替え（上の子）', 4);
+  if (!S.tpl.some(x => /着替え（下の子）|着替え（雷/.test(x.title || ''))) add('朝', ALL, '着替え（下の子）', 5);
+  if (!S.tpl.some(x => /離乳食（昼）|昼ごはん/.test(x.title || ''))) { add('昼', WE, '昼ごはんの準備（休みの日）', 6); add('昼', WE, '昼ごはんを食べさせる（上の子）', 7); add('昼', WE, '離乳食・昼ごはんを食べさせる（下の子）', 8); }
+  add('夕方', ALL, '夜ごはんの準備', 11);
+  add('夜', ALL, '夜ごはんを食べさせる（上の子）', 12);
+  add('夜', ALL, '夜ごはんを食べさせる（下の子）', 13);
+  const kd = getDoc('settings', 'kids') || {};
+  if (!kd.older && !kd.younger) { const data = { older: '龍くん', younger: '雷くん' }; ST.docs[K('settings', 'kids')] = { d: data, u: now, p: 1 }; ST.out.push({ col: 'settings', id: 'kids', data }); S.kids = data; }
 }
 const monOf = ds => { const d = parse(ds); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
 const tomorrowOf = (n = 1) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
@@ -283,7 +351,7 @@ function tasksFor(ds) {
     const c = S.checks[ds + '_' + x.id];
     const items = Array.isArray(x.items) ? x.items : [];
     const cw = claimWho(S.claims[ds + '_' + x.id]);
-    return { key: 't:' + x.id, kind: 't', id: x.id, title: x.title, who: cw || x.who || '', sug: x.sug || '', time: x.time || '朝', steps: x.steps || '', items, ist: (c && c.items) || {}, order: x.order ?? 0, done: !!c && c.done !== false, by: c && c.by };
+    return { key: 't:' + x.id, kind: 't', id: x.id, title: x.title, who: cw || x.who || '', ok: !!(S.claims[ds + '_' + x.id] || {}).ok || (!cw && x.who === 'both'), sug: x.sug || '', time: x.time || '朝', steps: x.steps || '', items, ist: (c && c.items) || {}, order: x.order ?? 0, done: !!c && c.done !== false, by: c && c.by };
   });
   const e = S.extra.filter(x => x.date === ds).map(x => ({ key: 'e:' + x.id, kind: 'e', id: x.id, title: x.title, who: x.who || '', sug: '', time: x.time || '夜', steps: x.steps || '', items: [], ist: {}, order: 999, done: !!x.done, by: x.by }));
   return [...t, ...e].sort((a, b) => TIMES.indexOf(a.time) - TIMES.indexOf(b.time) || a.order - b.order);
@@ -293,7 +361,9 @@ const daysOf = x => x.cat === 'clean' ? '毎週ふたりで決める' : x.dom ? 
 const daysText = d => (d || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(i => WD[i] || '').join('');
 function claimBtns(t, ds) {
   const has = p => t.who === p || t.who === 'both';
-  return `<div class="claim" role="group" aria-label="だれがやる？">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-c="${esc(t.key)}|${p}|${ds}" aria-pressed="${has(p)}">${has(p) ? '✓ ' : ''}${NAME[p]}</button>`).join('')}</div>`;
+  return `<div class="claim" role="group" aria-label="だれがやる？">${['mama', 'papa'].map(p => (!me || p === me)
+    ? `<button type="button" class="cl ${p}" data-c="${esc(t.key)}|${p}|${ds}" aria-pressed="${has(p)}">${has(p) ? '✓ ' : ''}${NAME[p]}${me ? 'ができる' : ''}</button>`
+    : `<span class="cl ro ${p}${has(p) ? ' on' : ''}" title="${NAME[p]}が選んだもの">${has(p) ? '✓ ' + NAME[p] : NAME[p] + ' −'}</span>`).join('')}</div>`;
 }
 const RULES = ['決めた時間は守る（遅れる時は、多めに見積もって連絡）', 'お風呂は、最後に上がった人が掃除する', 'ベッドは、最後に起きた人が整える', 'ゴミが溜まったら玄関に置く。そのゴミは、その日のうちに出す'];
 function brkBox(ds, label) {
@@ -326,31 +396,59 @@ function renderToday() {
     const showClaim = mode !== 'check';
     const chk = mode === 'check' ? `<button class="chk" type="button" data-k="${esc(t.key)}" aria-pressed="${t.done}" aria-label="${esc(nm(t.title))}を${t.done ? '未完了に戻す' : '完了にする'}">✓</button>` : '';
     const tag = mode === 'plan' ? '' : whoTag(t.who);
-    const itemsHtml = t.items.length ? `<div class="items">${t.items.map((it, i) => `<button type="button" class="it" data-i="${esc(t.id)}|${i}" aria-pressed="${!!t.ist[i] || t.done}">${esc(nm(it))}</button>`).join('')}</div>${me === 'papa' ? '<button type="button" class="linkbtn" data-hidelist="1">慣れたので、リストをしまう</button>' : ''}` : '';
-    const papaList = mode === 'check' && t.items.length && me === 'papa' && !S.listHide;
-    const bt = /30分休憩/.test(t.title || '') && !planning ? (() => { const b = S.bplan[ds] || {}, v = [b.mama && `ママ ${b.mama}`, b.papa && `パパ ${b.papa}`].filter(Boolean).join('・'); return `<div class="st">⏰ ${v ? esc(v) : '時間はまだ決まっていません'}</div>`; })() : '';
-    return `<li class="task compact${t.done && mode === 'check' ? ' done' : ''}${papaList ? ' wrap' : ''}">${chk}<div class="grow"><div class="tt"${t.steps ? ` data-exp="${esc(t.key)}" role="button" tabindex="0"` : ''}>${tag}${esc(nm(t.title))}${t.steps ? `<span class="more">${openRows.has(t.key) ? '▲' : '▼'}</span>` : ''}</div>${bt}${papaList ? itemsHtml : (mode === 'check' && t.items.length ? `<div class="st">持ち物${t.items.length}点（左の✓でまとめてチェック）</div>` : '')}${t.steps && openRows.has(t.key) ? `<div class="st">${esc(nm(t.steps))}</div>` : ''}</div>${showClaim ? claimBtns(t, ds) : ''}</li>`;
+    const itemsHtml = t.items.length ? `<div class="items">${t.items.map((it, i) => `<button type="button" class="it" data-i="${esc(t.id)}|${i}" aria-pressed="${!!t.ist[i] || t.done}">${esc(nm(it))}</button>`).join('')}</div>${me === 'papa' ? '<button type="button" class="linkbtn" data-hidelist="1">慣れたので、リストをしまう</button>' : '<div class="st">左の✓を押すと、全部まとめてチェックできます</div>'}` : '';
+    const papaList = mode === 'check' && t.items.length && (me !== 'papa' || !S.listHide);
+    const bt = /30分休憩/.test(t.title || '') ? (() => {
+      const b = S.bplan[ds] || {}, ps = /（ママ）/.test(t.title) ? ['mama'] : /（パパ）/.test(t.title) ? ['papa'] : ['mama', 'papa'];
+      const lines = ps.map(p => b[p] ? `<div class="st bt-on">⏰ ${NAME[p]}は <b>${esc(b[p])}</b> からの予定です</div>` : `<div class="st">⏰ ${NAME[p]}の時間は、まだ決まっていません</div>`).join('');
+      const inp = me && ps.includes(me) ? `<label class="bt-in">わたしの休憩は何時から？ <input type="time" data-bt="${me}|${ds}" value="${esc(b[me] || '')}"></label>` : '';
+      return lines + inp;
+    })() : '';
+    return `<li class="task compact${t.done && mode === 'check' ? ' done' : ''}${papaList ? ' wrap' : ''}">${chk}<div class="grow"><div class="tt"${t.steps ? ` data-exp="${esc(t.key)}" role="button" tabindex="0"` : ''}>${tag}${esc(nm(t.title))}${t.steps ? `<span class="more">${openRows.has(t.key) ? '▲' : '▼'}</span>` : ''}</div>${bt}${papaList ? itemsHtml : (mode === 'check' && t.items.length ? `<div class="st">チェック項目${t.items.length}個（左の✓でまとめてチェック）</div>` : '')}${t.steps && openRows.has(t.key) ? `<div class="st">${esc(nm(t.steps))}</div>` : ''}</div>${showClaim ? claimBtns(t, ds) : ''}</li>`;
   };
-  $('todayList').innerHTML = TIMES.map(tm => {
-    const g = l.filter(t => t.time === tm);
+  const bands = arr => TIMES.map(tm => {
+    const g = arr.filter(t => t.time === tm);
     if (!g.length) return '';
     return `<p class="band">${tLabel(tm)}</p><ul class="tasks tight">${g.map(row).join('')}</ul>`;
-  }).join('') || `<p class="note">${mode === 'check' ? 'まだ担当が入っていません。「ぜんぶ」で名前を押すと、ここに入ります。' : 'やることはありません。'}</p>`;
+  }).join('');
+  if (mode === 'check' && l.length) {
+    const todo = l.filter(t => !t.done), fin = l.filter(t => t.done);
+    $('todayList').innerHTML = `<p class="todo-h">📝 まだのタスク（${todo.length}）</p>${todo.length ? bands(todo) : '<p class="alldone">🎉 全部できました！おつかれさま</p>'}${fin.length ? `<details class="donebox"><summary>✅ できたタスク（${fin.length}）　タップで見る</summary>${bands(fin)}<p class="small">まちがえた時は、もう一度✓を押すと「まだ」に戻ります。</p></details>` : ''}`;
+  } else $('todayList').innerHTML = bands(l) || `<p class="note">${mode === 'check' ? 'まだ担当が入っていません。「全タスク」で名前を押すと、ここに入ります。' : 'やることはありません。'}</p>`;
   $('stopMsg').hidden = mode !== 'check';
-  $('planBox').innerHTML = !planning ? brkBox(ds, '今日') : '';
+  $('planBox').innerHTML = '';
   if (planning) {
     const by = w => all.filter(t => t.who === w).length;
     $('planTop').innerHTML = `<div class="card plan">${plan && plan.fixed
       ? `<p class="ok">✓ 明日はこれでいく！と決まりました（${esc(NAME[plan.by] || '')}が決定）</p><p class="small">あとから名前を押して直しても大丈夫です。</p><button type="button" class="btn ghost" id="planUndo">決定を取り消す</button>`
-      : `<button type="button" class="btn big" id="planSame">📋 今日と同じにする</button><button type="button" class="btn big" id="planFix" style="margin-top:8px">明日はこれでいく！</button>`}<p class="small" style="margin-top:8px">ママ ${by('mama')}個・パパ ${by('papa')}個・ふたり ${by('both')}個${undec ? `・<span class="ng">未定 ${undec}個</span>` : ''}</p></div>${plan && plan.fixed ? '' : '<p class="note"><b>今日と違う時は、ここから選んでください。</b>自分ができるものに、自分の名前（ママ・パパ）を押します。ふたりとも押したら「ふたり」です。</p>'}${brkBox(ds, '明日')}`;
-  } else $('planTop').innerHTML = '';
+      : `<button type="button" class="btn big" id="planSame">📋 今日と同じにする</button><button type="button" class="btn big" id="planFix" style="margin-top:8px">明日はこれでいく！</button>`}<p class="small" style="margin-top:8px">ママ ${by('mama')}個・パパ ${by('papa')}個・ふたり ${by('both')}個${undec ? `・<span class="ng">未定 ${undec}個</span>` : ''}</p></div>${plan && plan.fixed ? '' : '<p class="note"><b>今日と違う時は、ここから選んでください。</b>自分ができるものに、自分の名前（ママ・パパ）を押します。ふたりとも押したら「ふたり」です。</p>'}`;
+  } else $('planTop').innerHTML = mode === 'assign' && all.length ? compareBox(ds, all) : '';
+  if (planning) $('planTop').innerHTML += compareBox(ds, all);
+}
+function compareBox(ds, all) {
+  const pk = S.picks[ds] || {}, st = p => pk[p] ? '<span class="ok">選び終わった ✓</span>' : '<span class="ng">まだ選んでいます</span>';
+  let h = `<div class="card cmp"><b>🔍 ふたりで照らし合わせ</b><p class="small">それぞれ自分ができるものに、自分の名前を押します。終わったら「選び終わった」を押してください。ふたりとも押すと、結果が出ます。</p><p class="small">ママ：${st('mama')}　パパ：${st('papa')}</p>`;
+  if (me) h += pk[me] ? `<button type="button" class="btn ghost" data-pick="0|${ds}">選び直す</button>` : `<button type="button" class="btn big" data-pick="1|${ds}">✓ 選び終わった（${NAME[me]}）</button>`;
+  if (pk.mama && pk.papa) {
+    const both = all.filter(t => t.who === 'both' && !t.ok && t.kind === 't'), none = all.filter(t => !t.who);
+    const res = t => `<li><div class="tt">${esc(nm(t.title))}</div><div class="claim">${[['mama', 'ママ'], ['papa', 'パパ'], ['both', 'ふたりで']].map(([w, l]) => `<button type="button" class="cl ${w === 'both' ? '' : w}" data-res="${esc(t.key)}|${w}|${ds}">${l}</button>`).join('')}</div></li>`;
+    h += !both.length && !none.length ? '<p class="rsum all">🎉 照らし合わせ完了！全部決まりました</p>'
+      : `<p class="rsum">🗣 話し合おう（${both.length + none.length}個）</p>${both.length ? `<p class="k">ふたりとも選んだもの → どっちがやる？</p><ul class="cmpl">${both.map(res).join('')}</ul>` : ''}${none.length ? `<p class="k">だれも選んでいないもの → どうする？</p><ul class="cmpl">${none.map(res).join('')}</ul>` : ''}<p class="small">話し合って、どちらかを押すと決まります。</p>`;
+  }
+  return h + '</div>';
+}
+function resolve(key, w, ds) {
+  const k = key.slice(0, 1), id = key.slice(2);
+  const data = { mama: w === 'mama' || w === 'both', papa: w === 'papa' || w === 'both', ok: true, date: ds, at: Date.now() };
+  if (k === 't') put('claims', ds + '_' + id, data);
+  else { const x = S.extra.find(e => e.id === id); if (x) { const { id: _, ...rest } = x; put('extra', id, { ...rest, who: w }); } }
 }
 function copyToday() {
   const ds = tomorrowOf(), td = today(), tw = {}, now = Date.now();
   tasksFor(td).forEach(t => { if (t.kind === 't') tw[t.id] = t.who; });
   tasksFor(ds).forEach(t => {
     if (t.kind !== 't' || !(t.id in tw)) return;
-    const w = tw[t.id], data = { mama: w === 'mama' || w === 'both', papa: w === 'papa' || w === 'both', date: ds, at: now }, id = ds + '_' + t.id;
+    const w = tw[t.id], data = { mama: w === 'mama' || w === 'both', papa: w === 'papa' || w === 'both', ok: true, date: ds, at: now }, id = ds + '_' + t.id;
     ST.docs[K('claims', id)] = { d: data, u: now, p: 1 }; ST.out.push({ col: 'claims', id, data });
   });
   const b = S.bplan[td]; if (b) { const data = { mama: b.mama || '', papa: b.papa || '', at: now }; ST.docs[K('bplan', ds)] = { d: data, u: now, p: 1 }; ST.out.push({ col: 'bplan', id: ds, data }); }
@@ -362,7 +460,7 @@ function claim(key, person, ds) {
     const cid = ds + '_' + id, x = S.tpl.find(t => t.id === id); if (!x) return;
     const c = S.claims[cid], base = c ? { mama: !!c.mama, papa: !!c.papa } : { mama: x.who === 'mama' || x.who === 'both', papa: x.who === 'papa' || x.who === 'both' };
     base[person] = !base[person];
-    put('claims', cid, { ...base, date: ds, at: Date.now() });
+    put('claims', cid, { ...base, ok: false, date: ds, at: Date.now() });
   } else {
     const x = S.extra.find(e => e.id === id); if (!x) return;
     const cur = { mama: x.who === 'mama' || x.who === 'both', papa: x.who === 'papa' || x.who === 'both' };
@@ -601,8 +699,10 @@ $('filt').addEventListener('click', e => { const b = e.target.closest('[data-f]'
 $('dayTab').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; dayOff = Number(b.dataset.d); renderToday(); window.scrollTo(0, 0); });
 $('planHint').addEventListener('click', e => { if (e.target.closest('[data-goplan]')) { dayOff = 1; renderToday(); window.scrollTo(0, 0); } });
 const onBt = e => { const i = e.target.closest('[data-bt]'); if (!i) return; const [p, d] = i.dataset.bt.split('|'); const cur = S.bplan[d] || {}; put('bplan', d, { mama: cur.mama || '', papa: cur.papa || '', [p]: i.value, at: Date.now() }); };
-$('planBox').addEventListener('change', onBt); $('planTop').addEventListener('change', onBt);
+$('planBox').addEventListener('change', onBt); $('todayList').addEventListener('change', onBt); $('planTop').addEventListener('change', onBt);
 $('planTop').addEventListener('click', e => {
+  const pb = e.target.closest('[data-pick]'); if (pb) { const [v, d] = pb.dataset.pick.split('|'); const cur = S.picks[d] || {}; put('picks', d, { mama: !!cur.mama, papa: !!cur.papa, [me]: v === '1', at: Date.now() }); return; }
+  const rb = e.target.closest('[data-res]'); if (rb) { const [k, w, d] = rb.dataset.res.split('|'); resolve(k, w, d); return; }
   const ds = tomorrowOf();
   if (e.target.closest('#planSame')) copyToday();
   if (e.target.closest('#planFix')) put('plan', ds, { fixed: true, by: me || '', at: Date.now() });

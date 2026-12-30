@@ -177,3 +177,20 @@ ul.tasks.tight{gap:3px}
 .rules ul{margin:6px 0 2px;padding-left:20px;font-size:14px}
 .card.brkplan{margin-top:12px}
 .card.brkplan input[type=time]{font-size:18px;min-height:44px}
+.cl.ro{display:inline-flex;align-items:center;border-style:dashed;color:var(--mute);cursor:default;font-weight:600}
+.cl.ro.on.mama{border:2px solid var(--mama);color:var(--mama)}
+.cl.ro.on.papa{border:2px solid var(--papa);color:var(--papa)}
+.card.cmp{border:2px solid var(--sun);margin:10px 0}
+.cmpl{list-style:none;padding:0;margin:4px 0;display:grid;gap:6px}
+.cmpl li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:6px 10px;flex-wrap:wrap}
+.cmp .k{font-weight:700;font-size:14px;margin:8px 0 2px}
+.bt-on{color:var(--ink)}
+.bt-in{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-top:4px;flex-wrap:wrap}
+.bt-in input{font-size:16px;min-height:36px;width:auto}
+.todo-h{font-weight:700;font-size:17px;margin:14px 0 2px}
+.alldone{background:var(--soft);border-radius:14px;padding:14px;font-weight:700;font-size:17px;text-align:center;margin:8px 0}
+.donebox{margin-top:16px;background:var(--line);border-radius:14px;padding:8px 10px}
+.donebox summary{font-weight:700;cursor:pointer;color:var(--acc)}
+.donebox .task{background:transparent;border-style:dashed}
+.task.done{opacity:.6}
+.task.done .chk{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
