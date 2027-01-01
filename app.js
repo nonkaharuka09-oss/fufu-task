@@ -93,7 +93,7 @@ const PRESET = [
   ['いつでも', 'both', ALL, '玄関掃除', '毎日'],
   ['いつでも', 'both', ALL, '鏡を拭く', '毎日'],
   ['朝', 'mama', ALL, 'トイレ掃除（朝）', '1日2回。朝はママ'],
-  ['夜', 'papa', ALL, 'トイレ掃除（夜）', '1日2回。夜はパパ'],
+  ['夜', 'papa', ALL, 'トイレ掃除（夜・かんたんでOK）', '1日2回。夜はパパ。便器と床をさっと拭くくらいでOK'],
   ['いつでも', 'both', [], '部屋の床拭き掃除', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], 'ベッドカバーを外して洗う', '週1回', null, 0, 'clean'],
   ['いつでも', 'both', [], '水回りの掃除（キッチン・洗面所・お風呂）', '週1回', null, 0, 'clean'],
@@ -227,7 +227,7 @@ const errText = e => (e && e.name === 'AbortError') ? '時間がかかりすぎ�
 
 /* ================= 画面 ================= */
 let me = ls.get('fufu-me');
-const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, picks: {}, bath: {}, off: {}, cdone: {}, listHide: false };
+const S = { tpl: [], checks: {}, extra: [], brk: null, reports: [], reviews: {}, words: [], kids: {}, claims: {}, plans: {}, cplan: {}, bplan: {}, picks: {}, bath: {}, off: {}, cdone: {}, peace: {}, listHide: false };
 const openRows = new Set(), autoFixed = new Set();
 let weekOff = 0, monthOff = 0, wMode = 'week', dayOff = 0, filt = ls.get('fufu-me') ? 'mine' : 'all', editId = null, arm = null, audio = null, chimedFor = null;
 const today = () => ymd(new Date());
@@ -247,6 +247,7 @@ function refresh() {
   S.claims = {}; list('claims').forEach(c => { S.claims[c.id] = c; });
   S.plans = {}; list('plan').forEach(c => { S.plans[c.id] = c; });
   S.listHide = !!(getDoc('settings', 'list') || {}).hidePapa;
+  S.peace = {}; list('peace').forEach(c => { S.peace[c.id] = c; });
   S.cdone = {}; list('cdone').forEach(c => { S.cdone[c.id] = c; });
   S.off = {}; list('off').forEach(c => { S.off[c.id] = c; });
   S.bath = {}; list('bath').forEach(c => { S.bath[c.id] = c; });
@@ -257,7 +258,7 @@ function refresh() {
 }
 /* 最初の担当（ママ・パパ）を外して「未定」にする（1回だけ） */
 /* 同じタスクが2つ以上ある時は1つにする（2台のスマホで同時に足された時など）。どのスマホでも同じものを残すよう、idの小さいほうを残す */
-const RENAME = [[/掃除機|コロコロ/, '床掃除（コロコロまたは掃除機）'], [/^(床の)?拭き掃除$|^床の拭き掃除|^部屋の床拭き/, '部屋の床拭き掃除'], [/布団カバー|ベッドカバー/, 'ベッドカバーを外して洗う'], [/^鏡/, '鏡を拭く'], [/^水回り/, '水回りの掃除（キッチン・洗面所・お風呂）'], [/換気扇/, 'キッチン上の換気扇（油のベタベタ）'], [/窓拭き/, '窓拭き（全部の窓）'], [/^洗濯（自分の作業着）/, '洗濯（自分の作業着）']];
+const RENAME = [[/^トイレ掃除（夜/, 'トイレ掃除（夜・かんたんでOK）'], [/掃除機|コロコロ/, '床掃除（コロコロまたは掃除機）'], [/^(床の)?拭き掃除$|^床の拭き掃除|^部屋の床拭き/, '部屋の床拭き掃除'], [/布団カバー|ベッドカバー/, 'ベッドカバーを外して洗う'], [/^鏡/, '鏡を拭く'], [/^水回り/, '水回りの掃除（キッチン・洗面所・お風呂）'], [/換気扇/, 'キッチン上の換気扇（油のベタベタ）'], [/窓拭き/, '窓拭き（全部の窓）'], [/^洗濯（自分の作業着）/, '洗濯（自分の作業着）']];
 /* 12/31だけの特別な日：ママは9時半から温泉。朝はママ、それ以外はパパ。お風呂は「パパだけ」の日（1回だけ入れる） */
 function plan1231() {
   const ds = '2026-12-31';
@@ -291,6 +292,7 @@ function dedupe() {
   S.tpl.forEach(x => {
     const r = RENAME.find(([re]) => re.test(x.title || ''));
     if (/^(床掃除|玄関掃除|鏡を拭く)/.test(r ? r[1] : x.title || '') && (x.cat === 'clean' || (x.days || []).length !== 7)) { const { id, ...rest } = x; const ch = { title: r ? r[1] : x.title, cat: '', days: ALL, time: 'いつでも', steps: '毎日' }; Object.assign(x, ch); ST.docs[K('tpl', id)] = { d: { ...rest, ...ch }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest, ...ch } }); changed = true; return; }
+    if (r && r[1] === 'トイレ掃除（夜・かんたんでOK）' && x.title !== r[1]) x.steps = '1日2回。夜はパパ。便器と床をさっと拭くくらいでOK';
     if (r && x.title !== r[1]) { const { id, ...rest } = x; x.title = r[1]; ST.docs[K('tpl', id)] = { d: { ...rest, title: r[1] }, u: now, p: 1 }; ST.out.push({ col: 'tpl', id, data: { ...rest, title: r[1] } }); changed = true; }
   });
   const seen = {}, gone = [];
@@ -382,7 +384,7 @@ function migrate13(w, now) {
   });
   add('床掃除（コロコロまたは掃除機）', { days: ALL, steps: '毎日' });
   add('トイレ掃除（朝）', { time: '朝', who: 'mama', days: ALL, steps: '1日2回。朝はママ' });
-  add('トイレ掃除（夜）', { time: '夜', who: 'papa', days: ALL, steps: '1日2回。夜はパパ' });
+  add('トイレ掃除（夜・かんたんでOK）', { time: '夜', who: 'papa', days: ALL, steps: '1日2回。夜はパパ。便器と床をさっと拭くくらいでOK' });
   add('部屋の床拭き掃除', { cat: 'clean', steps: '週1回' });
   add('ベッドカバーを外して洗う', { cat: 'clean', steps: '週1回' });
   add('玄関掃除', { cat: 'clean', steps: '週1回' });
@@ -582,9 +584,14 @@ function renderToday() {
     const todo = l.filter(t => !t.done), fin = l.filter(t => t.done);
     $('todayList').innerHTML = `<p class="todo-h">📝 まだのタスク（${todo.length}）</p>${todo.length ? bands(todo) : '<p class="alldone">🎉 全部できました！おつかれさま</p>'}${fin.length ? `<details class="donebox"><summary>✅ できたタスク（${fin.length}）　タップで見る</summary>${bands(fin)}<p class="small">まちがえた時は、もう一度✓を押すと「まだ」に戻ります。</p></details>` : ''}`;
   } else $('todayList').innerHTML = bands(l) || `<p class="note">${mode === 'check' ? 'まだ担当が入っていません。「全タスク」で名前を押すと、ここに入ります。' : 'やることはありません。'}</p>`;
+  if (!planning && all.length && !all.some(t => t.kind === 't' && t.who && !t.bath && !t.lock)) {
+    const src = lastLike(ds);
+    $('todayList').innerHTML = `<div class="card talk nodec"><p class="talk-h">📋 今日（${md(parse(ds))}）の分担が、まだ決まっていません</p><p class="small">だから「わたし」に何も出ていません。どちらかのスマホで決めると、ふたりのスマホに出ます。</p>${src ? `<button type="button" class="btn big" data-copyday="${src}|${ds}">📋 ${md(parse(src))}と同じにする</button><p class="small">${isOff(ds) ? 'この前のお休みの日' : 'この前の平日'}と同じ分担にします。あとから名前を押して直せます。</p>` : ''}${mode === 'check' ? '<button type="button" class="btn ghost" data-goall="1" style="margin-top:8px">📋 全タスクを開いて、自分で決める</button>' : ''}</div>` + (mode === 'check' ? '' : $('todayList').innerHTML);
+  }
   $('stopMsg').hidden = mode !== 'check';
   $('weeklyBox').innerHTML = planning ? '' : weeklyBox();
   $('talkTop').innerHTML = talkTop();
+  $('peaceBox').innerHTML = planning ? '' : peaceBox();
   { const off = isOff(ds), wd = parse(ds).getDay(), we = wd === 0 || wd === 6, lab = planning ? '明日' : '今日';
     $('offBox').innerHTML = `<div class="offbox${off ? ' on' : ''}"><span>${off ? `🏖 ${lab}はお休みの日（土日と同じタスク）` : `🏢 ${lab}は平日（保育園・仕事あり）`}</span><button type="button" class="btn ghost sm" data-off="${ds}|${off ? 0 : 1}">${off ? '平日にする' : 'お休みの日にする'}</button></div>`; }
   $('planBox').innerHTML = '';
@@ -614,6 +621,16 @@ function weeklyBox() {
 function bathBox(ds) {
   const sb = S.bath[ds] || {}, solo = sb.solo || '', f = solo ? '' : bathFirst(ds), weekday = !isOff(ds);
   return `<div class="card bathbox"><b>🛁 ${ds === today() ? '今日' : '明日'}のお風呂、先に1人で入るのは？</b><p class="small">先に入った人は休憩のあと子どもたちをあげる（アウト）、あとの人は子どもたちと入って洗う（イン）→そのまま休憩、になります。${weekday ? '平日はパパが先（作業着の汚れを落とすため）。' : '土日はお風呂を沸かすのを忘れやすいので、スマホの時計で夕方にアラームをかけておくと安心です。'}</p><p class="small">※平日でも、ママがどうしても早く1人で入りたい時は「ママが先」を押してください。</p><div class="claim">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-bath="${p}|${ds}" aria-pressed="${f === p}">${f === p ? '✓ ' : ''}${NAME[p]}が先</button>`).join('')}</div>${f || solo ? '' : '<p class="ng small">まだ決まっていません</p>'}<p class="solo-h"><b>🍻 片方が飲み会・用事で遅い日は「ひとりの日」</b></p><p class="small">家にいる人が子どもたちとお風呂（掃除はしなくてOK）。帰ってきた人がお風呂掃除をして、家にいた人に30分休憩をあげます。</p><div class="claim">${['mama', 'papa'].map(p => `<button type="button" class="cl ${p}" data-bath="solo_${p}|${ds}" aria-pressed="${solo === p}">${solo === p ? '✓ ' : ''}今日は${NAME[p]}だけ</button>`).join('')}</div>${solo ? `<p class="small">今日はひとりの日です。${NAME[solo]}がお風呂、${NAME[solo === 'mama' ? 'papa' : 'mama']}は帰ったらお風呂掃除と休憩のプレゼント。もとに戻す時は、もう一度押してね。</p>` : ''}</div>`;
+}
+/* なかよしスタンプ：ケンカしなかった日にスタンプ */
+function peaceBox() {
+  const td = today(), d0 = parse(td), y = d0.getFullYear(), mo = d0.getMonth(), n = new Date(y, mo + 1, 0).getDate(), first = new Date(y, mo, 1).getDay();
+  const has = ds => !!(S.peace[ds] || {}).stamp, M = (getDoc('settings', 'peacemark') || {}).m || '♡', mk = () => M;
+  let streak = 0; const d = new Date(d0); if (!has(td)) d.setDate(d.getDate() - 1); while (has(ymd(d)) && streak < 1000) { streak++; d.setDate(d.getDate() - 1); }
+  const cnt = [...Array(n)].filter((_, i) => has(ymd(new Date(y, mo, i + 1)))).length;
+  const cells = [...Array(first)].map(() => `<span class="fu"></span>`).join('') + [...Array(n)].map((_, i) => { const ds = ymd(new Date(y, mo, i + 1)); return ds > td ? `<span class="fu">${i + 1}</span>` : `<button type="button" class="${ds === td ? 'td' : ''}${has(ds) ? ' on' : ''}" data-peace="${ds}" aria-pressed="${has(ds)}" aria-label="${mo + 1}月${i + 1}日">${has(ds) ? `<em>${esc(mk(ds))}</em><small>${i + 1}</small>` : i + 1}</button>`; }).join('');
+  const on = has(td);
+  return `<div class="card peace"><b>${esc(M)} なかよしカレンダー（${mo + 1}月）　${cnt}こ</b><p class="small">ケンカしなかった日に、しるしをつけよう。${streak >= 2 ? `今 <b>${streak}日</b> 続いてるよ！` : ''}</p><div class="pmark" role="group" aria-label="しるしをえらぶ"><span class="small">しるし：</span>${['♡', '○', '🌸', '⭐'].map(x => `<button type="button" data-pmark="${x}" aria-pressed="${x === M}">${x}</button>`).join('')}</div><p class="small">日にちを押すと、しるしがつきます（押し忘れた日も、あとから押せます）。もう一度押すと消えます。</p><div class="pcal">${[...WD].map(w => `<i>${w}</i>`).join('')}${cells}</div><button type="button" class="btn ${on ? 'ghost' : 'big'} pbtn" data-peace="${td}">${on ? '✓ 今日はスタンプ済み（取り消す）' : `${esc(M)} 今日はケンカしなかった！`}</button></div>`;
 }
 function talkTop() {
   return [today(), tomorrowOf()].map(ds => {
@@ -651,8 +668,19 @@ function resolve(key, w, ds) {
   if (k === 't') put('claims', ds + '_' + id, data);
   else { const x = S.extra.find(e => e.id === id); if (x) { const { id: _, ...rest } = x; put('extra', id, { ...rest, who: w }); } }
 }
-function copyToday() {
-  const ds = tomorrowOf(), td = today(), tw = {}, now = Date.now();
+function copyToday() { copyDay(today(), tomorrowOf()); }
+/* 分担が何も決まっていない日に、前の同じ種類の日（平日なら平日・休みなら休み）を探す */
+function lastLike(ds) {
+  const off = isOff(ds), d = parse(ds);
+  for (let i = 1; i <= 21; i++) {
+    d.setDate(d.getDate() - 1); const s = ymd(d);
+    if (s === '2026-12-31' || isOff(s) !== off) continue;
+    if (tasksFor(s).filter(t => t.kind === 't' && t.who && !t.bath && !t.lock).length >= 3) return s;
+  }
+  return '';
+}
+function copyDay(td, ds) {
+  const tw = {}, now = Date.now();
   tasksFor(td).forEach(t => { if (t.kind === 't') tw[t.id] = t.who; });
   tasksFor(ds).forEach(t => {
     if (t.kind !== 't' || !(t.id in tw)) return;
@@ -766,14 +794,14 @@ const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math
 function renderBreak() {
   const b = S.brk, r = remain();
   if (r === null) {
-    $('brkBox').innerHTML = `<div class="card"><label for="bMins">休憩する時間</label><select id="bMins"><option value="15">15分</option><option value="30" selected>30分</option></select><div class="btns"><button class="btn big bstart" id="bStart" type="button">▶ スタート</button></div><p class="small">押すと、相手のアプリにも「休憩中」と出ます（15秒くらいかかります）。画面は開いたままにしておくと、終わった時に音が鳴ります。</p></div>`;
+    $('brkBox').innerHTML = `<div class="card"><label for="bMins">休憩する時間</label><select id="bMins"><option value="15">15分</option><option value="30" selected>30分</option></select><div class="btns"><button class="btn big bstart" id="bStart" type="button">▶ スタート</button></div><p class="small">押すと、相手のアプリにも「休憩中」と出ます（15秒くらいかかります）。そのあと出てくる「📩 LINEで知らせる」を押すと、相手がアプリを開いていなくても届きます。画面は開いたままにしておくと、終わった時に音が鳴ります。</p></div>`;
     return;
   }
   const mine = b.by === me, X = NAME[b.by] || '', Y = NAME[b.by === 'mama' ? 'papa' : 'mama'];
   if (r > 0) {
     const pct = r / (b.mins * 60000), C = 2 * Math.PI * 90;
     const msg = (mine ? pick(PRESS, b.start / 1000) : pick(OTHER, b.start / 1000)).replace('{X}', X);
-    $('brkBox').innerHTML = `<div class="timer"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="bRing" cx="100" cy="100" r="90" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 100 100)"/><text x="100" y="96" text-anchor="middle" font-size="16" fill="currentColor">${esc(X)}が休憩中</text><text id="bTime" x="100" y="132" text-anchor="middle" font-size="40" font-weight="700" fill="currentColor">${mmss(r)}</text></svg></div><div class="msg">${esc(msg)}</div><div class="btns"><button class="btn ghost" id="bEnd" type="button">早めに終わる</button></div>`;
+    $('brkBox').innerHTML = `<div class="timer"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="bRing" cx="100" cy="100" r="90" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 100 100)"/><text x="100" y="96" text-anchor="middle" font-size="16" fill="currentColor">${esc(X)}が休憩中</text><text id="bTime" x="100" y="132" text-anchor="middle" font-size="40" font-weight="700" fill="currentColor">${mmss(r)}</text></svg></div><div class="msg">${esc(msg)}</div>${mine ? (() => { const e = new Date(b.start + b.mins * 60000), at = `${e.getHours()}:${pad(e.getMinutes())}`; const tx = `【休憩します】\n${X}です。ケンカにならないように、${b.mins}分だけ別の部屋で休憩します。\n${at}に戻ります。戻ったら、落ち着いて話そうね。`; return `<div class="btns"><a class="btn big line" href="https://line.me/R/share?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">📩 LINEで${esc(Y)}に知らせる</a></div><p class="small">アプリを開いていない時でも届くように、LINEでも送ってね。「${at}に戻ります」と入っています。</p>`; })() : ''}<div class="btns"><button class="btn ghost" id="bEnd" type="button">早めに終わる</button></div>`;
   } else {
     const msg = (mine ? pick(ENDP, b.start / 1000) : pick(ENDO, b.start / 1000)).replace('{Y}', Y);
     $('brkBox').innerHTML = `<div class="msg">${esc(msg)}</div><div class="btns"><button class="btn big" id="bEnd" type="button">${mine ? 'ドアを開けてスタート' : 'おかえり、で迎える'}</button></div>`;
@@ -918,6 +946,7 @@ $('dayTab').addEventListener('click', e => { const b = e.target.closest('[data-d
 $('planHint').addEventListener('click', e => { if (e.target.closest('[data-goplan]')) { dayOff = 1; renderToday(); window.scrollTo(0, 0); } });
 const onBt = e => { const i = e.target.closest('[data-bt]'); if (!i) return; const [p, d] = i.dataset.bt.split('|'); const cur = S.bplan[d] || {}; put('bplan', d, { mama: cur.mama || '', papa: cur.papa || '', [p]: i.value, at: Date.now() }); };
 $('planBox').addEventListener('change', onBt); $('todayList').addEventListener('change', onBt); $('planTop').addEventListener('change', onBt);
+$('peaceBox').addEventListener('click', e => { const pm = e.target.closest('[data-pmark]'); if (pm) { put('settings', 'peacemark', { m: pm.dataset.pmark }); return; } const b = e.target.closest('[data-peace]'); if (!b) return; const d = b.dataset.peace, on = !!(S.peace[d] || {}).stamp; put('peace', d, { stamp: !on, mark: on ? '' : (getDoc('settings', 'peacemark') || {}).m || '♡', by: me || '', at: Date.now() }); });
 $('talkTop').addEventListener('click', e => { const rb = e.target.closest('[data-res]'); if (rb) { const [k, w, d] = rb.dataset.res.split('|'); resolve(k, w, d); } });
 $('offBox').addEventListener('click', e => { const ob = e.target.closest('[data-off]'); if (ob) { const [d, v] = ob.dataset.off.split('|'); put('off', d, { on: v === '1', at: Date.now() }); } });
 $('planTop').addEventListener('click', e => {
@@ -929,7 +958,7 @@ $('planTop').addEventListener('click', e => {
   if (e.target.closest('#planFix')) put('plan', ds, { fixed: true, by: me || '', at: Date.now() });
   if (e.target.closest('#planUndo')) del('plan', ds);
 });
-$('todayList').addEventListener('click', e => { const ex = e.target.closest('[data-exp]'); if (ex) { const k = ex.dataset.exp; if (openRows.has(k)) openRows.delete(k); else openRows.add(k); renderToday(); return; } if (e.target.closest('[data-hidelist]')) { put('settings', 'list', { hidePapa: true }); return; } const c = e.target.closest('[data-c]'); if (c) { const [k, p, d] = c.dataset.c.split('|'); claim(k, p, d); return; } const it = e.target.closest('[data-i]'); if (it) { const [id, i] = it.dataset.i.split('|'); toggleItem(id, Number(i)); return; } const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
+$('todayList').addEventListener('click', e => { const cd = e.target.closest('[data-copyday]'); if (cd) { const [a, b] = cd.dataset.copyday.split('|'); copyDay(a, b); return; } if (e.target.closest('[data-goall]')) { filt = 'all'; renderToday(); return; } const ex = e.target.closest('[data-exp]'); if (ex) { const k = ex.dataset.exp; if (openRows.has(k)) openRows.delete(k); else openRows.add(k); renderToday(); return; } if (e.target.closest('[data-hidelist]')) { put('settings', 'list', { hidePapa: true }); return; } const c = e.target.closest('[data-c]'); if (c) { const [k, p, d] = c.dataset.c.split('|'); claim(k, p, d); return; } const it = e.target.closest('[data-i]'); if (it) { const [id, i] = it.dataset.i.split('|'); toggleItem(id, Number(i)); return; } const b = e.target.closest('[data-k]'); if (b) toggle(b.dataset.k); });
 const onCd = e => { const b = e.target.closest('[data-cd]'); if (!b) return; const [id, mon, ds] = b.dataset.cd.split('|'); const cid = mon + '_' + id, cur = ((S.cplan[cid] || {}).dates || []).slice(); const i = cur.indexOf(ds); if (i >= 0) cur.splice(i, 1); else cur.push(ds); cur.sort(); put('cplan', cid, { who: (S.cplan[cid] || {}).who || '', dates: cur, at: Date.now() }); };
 const onCw = e => { const b = e.target.closest('[data-cw]'); if (!b) return; const [id, mon, p] = b.dataset.cw.split('|'), cid = mon + '_' + id, cur = S.cplan[cid] || {}; put('cplan', cid, { dates: cur.dates || [], who: cur.who === p ? '' : p, at: Date.now() }); };
 $('weeklyBox').addEventListener('click', onCw);
